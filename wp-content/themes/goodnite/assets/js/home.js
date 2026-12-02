@@ -40,7 +40,9 @@
     if (!megaTrigger || !megaMenu) return;
     megaTrigger.setAttribute("aria-expanded", String(open));
     megaMenu.hidden = !open;
+    megaMenu.inert = !open;
   };
+  if (megaMenu) megaMenu.inert = megaMenu.hidden;
   megaTrigger?.addEventListener("click", () => setMega(megaTrigger.getAttribute("aria-expanded") !== "true"));
   // Reveal the mattress menu on pointer hover, while retaining click and
   // keyboard support for touch devices and keyboard users.
@@ -518,7 +520,7 @@
     document.querySelectorAll('.products .product-grid').forEach(function(grid){
       if(grid.dataset.carouselReady)return;grid.dataset.carouselReady='true';
       var cards=[].slice.call(grid.children);if(!cards.length)return;
-      cards.forEach(function(card){card.classList.add('reveal','is-visible')});
+      cards.forEach(function(card){card.classList.add('reveal')});
       var controls=document.createElement('div');controls.className='products-carousel-controls';controls.innerHTML='<button class="products-carousel-arrow products-carousel-prev" type="button" aria-label="Previous product"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="products-carousel-dots" role="tablist" aria-label="Choose product"></div><button class="products-carousel-arrow products-carousel-next" type="button" aria-label="Next product"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>';
       var shopLink=grid.parentNode.querySelector('.mobile-shop-link');if(shopLink)grid.parentNode.insertBefore(controls,shopLink);else grid.parentNode.appendChild(controls);var dots=controls.querySelector('.products-carousel-dots');
       function getCardX(card){

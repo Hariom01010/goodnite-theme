@@ -45,9 +45,9 @@ $main_img_url = (0 === strpos($main_img['src'], 'http') || 0 === strpos($main_im
 			</button>
 			<?php if (count((array) $product['gallery']) > 1): ?>
 				<button class="gn-gallery__arrow gn-gallery__arrow--prev" type="button" data-gallery-prev
-					aria-label="<?php esc_attr_e('Previous image', 'goodnite'); ?>"><?php echo goodnite_icon('arrow-left', 20, 1.8); ?></button>
+					aria-label="<?php esc_attr_e('Previous image', 'goodnite'); ?>"><?php echo goodnite_icon('chevron-left', 20, 1.8); ?></button>
 				<button class="gn-gallery__arrow gn-gallery__arrow--next" type="button" data-gallery-next
-					aria-label="<?php esc_attr_e('Next image', 'goodnite'); ?>"><?php echo goodnite_icon('arrow-right', 20, 1.8); ?></button>
+					aria-label="<?php esc_attr_e('Next image', 'goodnite'); ?>"><?php echo goodnite_icon('chevron-right', 20, 1.8); ?></button>
 			<?php endif; ?>
 			<?php if (count((array) $product['gallery']) > 1): ?>
 				<div class="gn-gallery__indicator" data-gallery-indicator role="tablist"

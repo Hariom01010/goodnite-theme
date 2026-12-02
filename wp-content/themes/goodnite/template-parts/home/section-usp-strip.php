@@ -77,7 +77,7 @@ if ( empty( $usp_items ) ) {
 							<?php else : ?>
 								<svg class="gn-usp-strip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><?php echo $usp['icon']; ?></svg>
 							<?php endif; ?>
-							<div class="gn-usp-strip__copy"><strong class="gn-usp-strip__title"><?php echo esc_html( $usp['title'] ); ?></strong></div>
+							<div class="gn-usp-strip__copy"><span class="gn-usp-strip__title"><?php echo esc_html( $usp['title'] ); ?></span></div>
 						</div>
 					<?php endforeach; ?>
 				</div>

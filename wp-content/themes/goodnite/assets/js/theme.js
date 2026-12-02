@@ -72,7 +72,9 @@
     const setMegaState = (isOpen) => {
       trigger.setAttribute('aria-expanded', String(isOpen));
       menu.hidden = !isOpen;
+      menu.inert = !isOpen;
     };
+    menu.inert = menu.hidden;
 
     trigger.addEventListener('click', () => {
       const isExpanded = trigger.getAttribute('aria-expanded') === 'true';

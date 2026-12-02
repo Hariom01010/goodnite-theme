@@ -249,12 +249,13 @@
   gallery.addEventListener('touchend', (event) => { if (touchStart === null) return; const delta = (event.changedTouches[0]?.clientX ?? touchStart) - touchStart; if (Math.abs(delta) > 35) showImage(state.image + (delta < 0 ? 1 : -1)); touchStart = null; }, { passive: true });
   let stageWheelTimeout = null;
   gallery.querySelector('.gn-gallery__stage')?.addEventListener('wheel', (event) => {
+    event.preventDefault();
     if (Math.abs(event.deltaY) > 35) {
       if (stageWheelTimeout) return;
       stageWheelTimeout = setTimeout(() => { stageWheelTimeout = null; }, 260);
       showImage(state.image + (event.deltaY > 0 ? 1 : -1));
     }
-  }, { passive: true });
+  }, { passive: false });
 
   function standardMessage() {
     const variant = currentVariant();

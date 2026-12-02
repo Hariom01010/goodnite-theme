@@ -17,6 +17,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="icon" href="<?php echo esc_url( goodnite_asset_url( 'images/favicon.svg' ) ); ?>" type="image/svg+xml">
 	<link rel="shortcut icon" href="<?php echo esc_url( goodnite_asset_url( 'images/Faviicon.png' ) ); ?>" type="image/png">
+	<?php
+	if ( is_front_page() || is_home() || is_page_template( 'page-templates/template-home.php' ) ) :
+		$hero_preload_url = '';
+		$hero_post_id     = get_queried_object_id();
+		if ( function_exists( 'get_field' ) && function_exists( 'goodnite_resolve_image_url' ) ) {
+			$scf_slides = get_field( 'hero_slides', $hero_post_id );
+			if ( ! empty( $scf_slides ) && is_array( $scf_slides ) ) {
+				$hero_preload_url = goodnite_resolve_image_url( $scf_slides[0]['image'] ?? null );
+			}
+			if ( ! $hero_preload_url ) {
+				$hero_preload_url = goodnite_resolve_image_url( get_field( 'hero_image', $hero_post_id ) );
+			}
+		}
+		if ( ! $hero_preload_url ) {
+			$hero_preload_url = goodnite_asset_url( 'images/goodnite-hero-desktop.webp' );
+		}
+		if ( $hero_preload_url ) :
+			?>
+	<link rel="preload" as="image" href="<?php echo esc_url( $hero_preload_url ); ?>" fetchpriority="high">
+			<?php
+		endif;
+	endif;
+	?>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>

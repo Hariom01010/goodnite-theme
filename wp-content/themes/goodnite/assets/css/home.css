@@ -563,12 +563,20 @@ ol {
 
 .motion-ready .reveal:not(.is-visible) {
   transform: translateY(22px);
-  opacity: 1;
+  opacity: 0;
 }
 
-.motion-ready .reveal {
+.motion-ready .reveal.is-visible {
+  transform: translateY(0);
+  opacity: 1;
   transition: opacity 620ms var(--ease-editorial), transform 620ms var(--ease-editorial);
   transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready .reveal.is-visible {
+    transition: none;
+  }
 }
 
 .legacy {
@@ -5723,7 +5731,7 @@ h2+p {
 .gn-usp-strip__title {
   color: #1c1c1c;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
   letter-spacing: .09em;
 }
