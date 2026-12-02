@@ -655,7 +655,7 @@ ul, ol {
 }
 
 .mega-menu[hidden] {
-  display: block;
+  display: block !important;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -724,7 +724,8 @@ ul, ol {
 }
 
 @media (max-width: 768px) {
-  .mega-menu {
+  .mega-menu,
+  .mega-menu[hidden] {
     display: none !important;
   }
 }

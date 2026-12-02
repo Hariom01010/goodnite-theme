@@ -22,9 +22,9 @@
 
 .policy-hero {
   position: relative;
-  min-height: clamp(620px, 78vh, 820px);
+  min-height: clamp(235px, 29vw, 325px);
   display: grid;
-  align-items: center;
+  align-items: end;
   overflow: hidden;
   isolation: isolate;
   color: var(--white);
@@ -56,7 +56,7 @@
 }
 
 .policy-hero__content {
-  padding-block: 86px 110px;
+  padding-block: 34px;
 }
 
 .policy-hero h1,
@@ -284,7 +284,7 @@ h2#policy-introduction {
 
 @media (max-width: 768px) {
   .policy-hero {
-    min-height: calc(100svh - 98px);
+    min-height: 215px;
     align-items: end;
   }
 
@@ -293,7 +293,7 @@ h2#policy-introduction {
   }
 
   .policy-hero__content {
-    padding-block: 190px 44px;
+    padding-block: 58px 36px;
   }
 
   .policy-hero h1,
