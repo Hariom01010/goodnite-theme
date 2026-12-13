@@ -49,7 +49,7 @@ $technologies = (array) ( $product['technologies'] ?? array() );
 				<article class="gn-pdp-tech__item">
 					<div class="gn-pdp-tech__visual<?php echo $has_video ? ' gn-pdp-tech__visual--video' : ''; ?>">
 						<?php if ( $has_video ) : ?>
-							<video autoplay loop muted playsinline preload="metadata"<?php echo $poster_url ? ' poster="' . esc_url( $poster_url ) . '"' : ''; ?> aria-hidden="true">
+							<video loop muted playsinline preload="none" data-lazy-video<?php echo $poster_url ? ' poster="' . esc_url( $poster_url ) . '"' : ''; ?> aria-hidden="true">
 								<source src="<?php echo esc_url( $video_url ); ?>" type="video/mp4">
 							</video>
 						<?php else : ?>

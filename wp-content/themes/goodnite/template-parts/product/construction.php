@@ -17,7 +17,7 @@ $const_title = !empty($product['construction']['title'])
 
 $const_image = !empty($product['construction']['image'])
 	? $product['construction']['image']
-	: 'images/What inside Mattress.png';
+	: 'images/What inside Mattress.webp';
 
 $const_image_url = (0 === strpos($const_image, 'http') || 0 === strpos($const_image, '//'))
 	? $const_image
@@ -31,7 +31,8 @@ $const_image_url = (0 === strpos($const_image, 'http') || 0 === strpos($const_im
 		<div class="gn-construction__pending">
 			<div class="gn-construction__visual">
 				<img src="<?php echo esc_url($const_image_url); ?>"
-					alt="<?php echo esc_attr(sprintf(__('Exploded view of the %s mattress layers', 'goodnite'), $product['name'] ?? 'Goodnite')); ?>">
+					alt="<?php echo esc_attr(sprintf(__('Exploded view of the %s mattress layers', 'goodnite'), $product['name'] ?? 'Goodnite')); ?>"
+					width="664" height="420" loading="lazy" decoding="async">
 			</div>
 			<div class="gn-construction__details">
 				<?php foreach ((array) ($product['construction']['layers'] ?? array()) as $layer): ?>

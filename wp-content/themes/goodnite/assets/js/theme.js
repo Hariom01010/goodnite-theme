@@ -190,8 +190,16 @@
     let currentIndex = 0;
     let timer = null;
 
+    const hydrateSlide = (slide) => {
+      if (slide && slide.dataset.bg && !slide.style.backgroundImage) {
+        slide.style.backgroundImage = `url("${slide.dataset.bg}")`;
+      }
+    };
+
     const goTo = (index) => {
       currentIndex = (index + slides.length) % slides.length;
+      hydrateSlide(slides[currentIndex]);
+      hydrateSlide(slides[(currentIndex + 1) % slides.length]);
 
       slides.forEach((slide, i) => {
         slide.classList.toggle('is-active', i === currentIndex);

@@ -87,5 +87,18 @@ function goodnite_acf_json_save_point( string $path ): string {
 }
 add_filter( 'acf/settings/save_json', 'goodnite_acf_json_save_point' );
 
+/**
+ * Remove unnecessary WordPress head bloat (emojis, RSD, WLW, generator) for leaner HTML.
+ */
+function goodnite_cleanup_head(): void {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_head', 'rsd_link' );
+	remove_action( 'wp_head', 'wlwmanifest_link' );
+	remove_action( 'wp_head', 'wp_generator' );
+	add_filter( 'emoji_svg_url', '__return_false' );
+}
+add_action( 'init', 'goodnite_cleanup_head' );
+
 
 

@@ -354,4 +354,21 @@
   if (footer) new IntersectionObserver(([entry]) => { footerVisible = entry.isIntersecting; updateSticky(); }).observe(footer);
   window.addEventListener('resize', updateSticky);
   refreshPrice();
+
+  const lazyVideos = Array.from(root.querySelectorAll('video[data-lazy-video]'));
+  if (lazyVideos.length) {
+    if ('IntersectionObserver' in window) {
+      const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const video = entry.target;
+          video.play().catch(() => {});
+          videoObserver.unobserve(video);
+        });
+      }, { rootMargin: '250px 0px' });
+      lazyVideos.forEach((video) => videoObserver.observe(video));
+    } else {
+      lazyVideos.forEach((video) => video.play().catch(() => {}));
+    }
+  }
 })();

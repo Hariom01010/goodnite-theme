@@ -25,7 +25,7 @@ $store_url     = function_exists( 'get_field' ) ? (string) get_field( 'store_url
 $store_url     = $store_url ?: goodnite_url( goodnite_mod( 'goodnite_store_url', '/stores' ) );
 
 $store_img_raw = function_exists( 'get_field' ) ? get_field( 'store_image', $post_id ) : null;
-$store_img_url = goodnite_resolve_image_url( $store_img_raw, 'images/goodnite-store-locator-4x3.png' );
+$store_img_url = goodnite_resolve_image_url( $store_img_raw, 'images/goodnite-showroom.webp' );
 $store_alt     = goodnite_mod( 'goodnite_store_alt', 'Premium mattress showroom with a calm, curated selection of beds' );
 ?>
 <section class="gn-home-store-locator section locator" data-section="store-locator" aria-labelledby="locator-heading"><div class="container-shell locator-grid">

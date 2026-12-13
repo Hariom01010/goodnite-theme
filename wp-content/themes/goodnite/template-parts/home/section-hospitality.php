@@ -31,29 +31,29 @@ $hosp_client_lbl  = function_exists( 'get_field' ) ? (string) get_field( 'hospit
 $hosp_client_lbl  = $hosp_client_lbl ?: 'OUR HOSPITALITY CLIENT PORTFOLIO';
 
 $scf_img          = function_exists( 'get_field' ) ? get_field( 'hospitality_image', $post_id ) : null;
-$hosp_img_url     = goodnite_resolve_image_url( $scf_img, 'images/goodnite-hospitality-suite-v2.png' );
+$hosp_img_url     = goodnite_resolve_image_url( $scf_img, 'images/goodnite-hospitality-suite-v2.webp' );
 
 $hospitality_logos = array(
-	array( 'name' => 'Taj', 'file' => '01_Taj 1.png' ),
-	array( 'name' => 'Grand Hyatt', 'file' => '02_Grand_Hyatt 1.png' ),
-	array( 'name' => 'Radisson', 'file' => '03_Radisson 1.png' ),
-	array( 'name' => 'Wyndham Hotels & Resorts', 'file' => '04_Wyndham 1.png' ),
-	array( 'name' => 'ITC Hotels', 'file' => '05_ITC_Hotels 1.png' ),
-	array( 'name' => 'Marriott', 'file' => '06_Marriott 1.png' ),
-	array( 'name' => 'IHG', 'file' => '07_IHG 1.png' ),
-	array( 'name' => 'Westin', 'file' => '08_Westin 1.png' ),
-	array( 'name' => 'Godwin Hotels', 'file' => '09_Godwin_Hotels 1.png' ),
-	array( 'name' => 'Sayaji', 'file' => '10_Sayaji 1.png' ),
-	array( 'name' => 'Ascott', 'file' => '11_Ascott 1.png' ),
-	array( 'name' => 'Maayafushi Maldives', 'file' => '11_Ascott 2.png' ),
-	array( 'name' => 'Mayfair', 'file' => '13_Mayfair 1.png' ),
-	array( 'name' => 'Atmantan', 'file' => '14_Atmantan 1.png' ),
-	array( 'name' => 'ibis Hotel', 'file' => '15_ibis_Hotel 1.png' ),
-	array( 'name' => 'The Fern', 'file' => '16_The_Fern 1.png' ),
-	array( 'name' => 'Lemon Tree Hotels', 'file' => '17_Lemon_Tree 1.png' ),
-	array( 'name' => 'Sarovar', 'file' => '18_Sarovar 1.png' ),
-	array( 'name' => 'The Park', 'file' => '19_The_Park 1.png' ),
-	array( 'name' => 'Lords Hotels & Resorts', 'file' => '20_Lords 1.png' ),
+	array( 'name' => 'Taj', 'file' => '01_Taj 1.webp' ),
+	array( 'name' => 'Grand Hyatt', 'file' => '02_Grand_Hyatt 1.webp' ),
+	array( 'name' => 'Radisson', 'file' => '03_Radisson 1.webp' ),
+	array( 'name' => 'Wyndham Hotels & Resorts', 'file' => '04_Wyndham 1.webp' ),
+	array( 'name' => 'ITC Hotels', 'file' => '05_ITC_Hotels 1.webp' ),
+	array( 'name' => 'Marriott', 'file' => '06_Marriott 1.webp' ),
+	array( 'name' => 'IHG', 'file' => '07_IHG 1.webp' ),
+	array( 'name' => 'Westin', 'file' => '08_Westin 1.webp' ),
+	array( 'name' => 'Godwin Hotels', 'file' => '09_Godwin_Hotels 1.webp' ),
+	array( 'name' => 'Sayaji', 'file' => '10_Sayaji 1.webp' ),
+	array( 'name' => 'Ascott', 'file' => '11_Ascott 1.webp' ),
+	array( 'name' => 'Maayafushi Maldives', 'file' => '11_Ascott 2.webp' ),
+	array( 'name' => 'Mayfair', 'file' => '13_Mayfair 1.webp' ),
+	array( 'name' => 'Atmantan', 'file' => '14_Atmantan 1.webp' ),
+	array( 'name' => 'ibis Hotel', 'file' => '15_ibis_Hotel 1.webp' ),
+	array( 'name' => 'The Fern', 'file' => '16_The_Fern 1.webp' ),
+	array( 'name' => 'Lemon Tree Hotels', 'file' => '17_Lemon_Tree 1.webp' ),
+	array( 'name' => 'Sarovar', 'file' => '18_Sarovar 1.webp' ),
+	array( 'name' => 'The Park', 'file' => '19_The_Park 1.webp' ),
+	array( 'name' => 'Lords Hotels & Resorts', 'file' => '20_Lords 1.webp' ),
 );
 ?>
 <section class="gn-home-hospitality gn-hospitality" data-section="hospitality-showcase" aria-labelledby="hospitality-heading">

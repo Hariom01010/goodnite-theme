@@ -146,15 +146,15 @@ while ( have_posts() ) :
 	}
 
 	// 2. Resolve Hero Images.
-	$theme_desktop_file = get_template_directory() . '/assets/images/policy-hero-desktop.png';
-	$theme_mobile_file  = get_template_directory() . '/assets/images/policy-hero-mobile.png';
+	$theme_desktop_file = get_template_directory() . '/assets/images/policy-hero-desktop.webp';
+	$theme_mobile_file  = get_template_directory() . '/assets/images/policy-hero-mobile.webp';
 
 	$desktop_hero = file_exists( $theme_desktop_file )
-		? get_template_directory_uri() . '/assets/images/policy-hero-desktop.png'
+		? get_template_directory_uri() . '/assets/images/policy-hero-desktop.webp'
 		: home_url( '/Goodnite%20Website/Policy%20Page%20Template/assets/images/policy-hero-desktop.png' );
 
 	$mobile_hero = file_exists( $theme_mobile_file )
-		? get_template_directory_uri() . '/assets/images/policy-hero-mobile.png'
+		? get_template_directory_uri() . '/assets/images/policy-hero-mobile.webp'
 		: home_url( '/Goodnite%20Website/Policy%20Page%20Template/assets/images/policy-hero-mobile.png' );
 
 	$hero_alt = sprintf( __( '%s - Goodnite', 'goodnite' ), $hero_title );

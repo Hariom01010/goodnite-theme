@@ -78,7 +78,11 @@ if ( empty( $slides ) ) {
 <section class="gn-home-hero hero" data-section="hero" aria-labelledby="hero-heading">
 	<div class="hero-image-slider" aria-label="<?php esc_attr_e( 'Hero images', 'goodnite' ); ?>">
 		<?php foreach ( $slides as $i => $slide ) : ?>
-			<div class="hero-image-slider__slide<?php echo 0 === $i ? ' is-active' : ''; ?>" style="background-image: url('<?php echo esc_url( $slide['url'] ); ?>');" role="img" aria-label="<?php echo esc_attr( $slide['alt'] ); ?>"></div>
+			<?php if ( 0 === $i ) : ?>
+				<div class="hero-image-slider__slide is-active" style="background-image: url('<?php echo esc_url( $slide['url'] ); ?>');" role="img" aria-label="<?php echo esc_attr( $slide['alt'] ); ?>"></div>
+			<?php else : ?>
+				<div class="hero-image-slider__slide" data-bg="<?php echo esc_url( $slide['url'] ); ?>" role="img" aria-label="<?php echo esc_attr( $slide['alt'] ); ?>"></div>
+			<?php endif; ?>
 		<?php endforeach; ?>
 	</div>
 	<div class="container-shell hero-content"><div class="hero-copy">

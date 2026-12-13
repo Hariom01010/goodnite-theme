@@ -24,15 +24,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="mobile-subnav">
 					<a href="<?php echo esc_url( goodnite_url( '/mattresses' ) ); ?>"><?php esc_html_e( 'All Mattresses', 'goodnite' ); ?></a>
 					<a class="mobile-collection-link" href="<?php echo esc_url( goodnite_url( '/mattresses/dreamer' ) ); ?>">
-						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Dreamer Series.png' ) ); ?>" alt="" width="40" height="40">
+						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Dreamer Series.webp' ) ); ?>" alt="" width="40" height="40" loading="lazy" decoding="async">
 						<span><?php esc_html_e( 'Dreamer Series', 'goodnite' ); ?></span>
 					</a>
 					<a class="mobile-collection-link" href="<?php echo esc_url( goodnite_url( '/mattresses/love' ) ); ?>">
-						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Lover Series.png' ) ); ?>" alt="" width="40" height="40">
+						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Lover Series.webp' ) ); ?>" alt="" width="40" height="40" loading="lazy" decoding="async">
 						<span><?php esc_html_e( 'Love Series', 'goodnite' ); ?></span>
 					</a>
 					<a class="mobile-collection-link" href="<?php echo esc_url( goodnite_url( '/mattresses/signature' ) ); ?>">
-						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Signature Series.png' ) ); ?>" alt="" width="40" height="40">
+						<img class="mobile-collection-icon" src="<?php echo esc_url( goodnite_asset_url( 'Megamenu Icons/Signature Series.webp' ) ); ?>" alt="" width="40" height="40" loading="lazy" decoding="async">
 						<span><?php esc_html_e( 'Signature Series', 'goodnite' ); ?></span>
 					</a>
 				</div>

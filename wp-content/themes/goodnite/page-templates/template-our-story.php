@@ -26,7 +26,7 @@ $hero_title     = '' !== $hero_title ? $hero_title : 'A Legacy of Better Sleep';
 $hero_desc      = $has_acf ? trim( (string) get_field( 'story_hero_description', $post_id ) ) : '';
 $hero_desc      = '' !== $hero_desc ? $hero_desc : 'Goodnite began making mattresses in Malaysia in 1989. Today, we bring decades of sleep expertise to homes and hotels in India.';
 $hero_img_raw   = $has_acf ? get_field( 'story_hero_image', $post_id ) : null;
-$hero_img_url   = goodnite_resolve_image_url( $hero_img_raw, 'images/story-hero-human.png' );
+$hero_img_url   = goodnite_resolve_image_url( $hero_img_raw, 'images/story-hero-human.webp' );
 $hero_img_alt   = $has_acf ? trim( (string) get_field( 'story_hero_image_alt', $post_id ) ) : '';
 if ( '' === $hero_img_alt && is_array( $hero_img_raw ) && ! empty( $hero_img_raw['alt'] ) ) {
 	$hero_img_alt = (string) $hero_img_raw['alt'];
@@ -86,7 +86,7 @@ if ( ! empty( $acf_awards ) && is_array( $acf_awards ) ) {
 				'year'        => trim( (string) ( $award['year'] ?? '' ) ),
 				'title'       => (string) $award['title'],
 				'description' => trim( (string) ( $award['description'] ?? '' ) ),
-				'image_url'   => '' !== $img_url ? $img_url : goodnite_asset_url( 'images/icons/award-trophy.png' ),
+				'image_url'   => '' !== $img_url ? $img_url : goodnite_asset_url( 'images/icons/award-trophy.webp' ),
 				'alt'         => trim( (string) ( $award['alt'] ?? '' ) ),
 				'use_fallback' => '' === $img_url,
 			);
@@ -219,7 +219,7 @@ if ( empty( $awards_items ) ) {
 			'year'        => '2023',
 			'title'       => 'Malaysia Book of Records: The Largest Mattress Manufacturer',
 			'description' => 'Established in 1989, with over 5 million mattresses sold and more than 1,500 dealers and outlets.',
-			'image_url'   => goodnite_asset_url( 'images/award-malaysia-book-records.png' ),
+			'image_url'   => goodnite_asset_url( 'images/award-malaysia-book-records.webp' ),
 			'alt'         => 'Malaysia Book of Records recognition for the largest mattress manufacturer',
 			'use_fallback' => false,
 		),
@@ -337,7 +337,7 @@ if ( ! empty( $acf_facilities ) && is_array( $acf_facilities ) ) {
 			$facilities[] = array(
 				'value'    => (string) ( $fac['value'] ?? '' ),
 				'label'    => (string) ( $fac['label'] ?? '' ),
-				'icon_url' => goodnite_resolve_image_url( $fac['icon'] ?? null, 'images/icons/fac-mattress.png' ),
+				'icon_url' => goodnite_resolve_image_url( $fac['icon'] ?? null, 'images/icons/fac-mattress.webp' ),
 			);
 		}
 	}
@@ -347,22 +347,22 @@ if ( empty( $facilities ) ) {
 		array(
 			'value'    => '217,800',
 			'label'    => 'sq ft mattress facility in Malaysia, with capacity for 45,000 mattresses a month',
-			'icon_url' => goodnite_asset_url( 'images/icons/fac-mattress.png' ),
+			'icon_url' => goodnite_asset_url( 'images/icons/fac-mattress.webp' ),
 		),
 		array(
 			'value'    => '122,600',
 			'label'    => 'sq ft foam facility in Malaysia',
-			'icon_url' => goodnite_asset_url( 'images/icons/fac-foam.png' ),
+			'icon_url' => goodnite_asset_url( 'images/icons/fac-foam.webp' ),
 		),
 		array(
 			'value'    => '99,403',
 			'label'    => 'sq ft latex facility in Malaysia',
-			'icon_url' => goodnite_asset_url( 'images/icons/tech-rftec.png' ),
+			'icon_url' => goodnite_asset_url( 'images/icons/tech-rftec.webp' ),
 		),
 		array(
 			'value'    => '30,000',
 			'label'    => 'sq ft bedframe facility in Malaysia',
-			'icon_url' => goodnite_asset_url( 'images/icons/fac-bedframe.png' ),
+			'icon_url' => goodnite_asset_url( 'images/icons/fac-bedframe.webp' ),
 		),
 	);
 }
@@ -381,7 +381,7 @@ if ( ! empty( $acf_tech ) && is_array( $acf_tech ) ) {
 				'kicker'      => (string) ( $tech['kicker'] ?? '' ),
 				'title'       => (string) $tech['title'],
 				'description' => (string) ( $tech['description'] ?? '' ),
-				'icon_url'    => goodnite_resolve_image_url( $tech['icon'] ?? null, 'images/icons/tech-dpc.png' ),
+				'icon_url'    => goodnite_resolve_image_url( $tech['icon'] ?? null, 'images/icons/tech-dpc.webp' ),
 			);
 		}
 	}
@@ -392,37 +392,37 @@ if ( empty( $tech_items ) ) {
 			'kicker'      => 'Double Posture Coil spring system',
 			'title'       => 'DPC®',
 			'description' => 'Goodnite’s patented Double Posture Coil uses a double-cone spring design to distribute weight across the mattress.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-dpc.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-dpc.webp' ),
 		),
 		array(
 			'kicker'      => 'Pocketed coil system',
 			'title'       => 'Dual Layer',
 			'description' => 'Two layers of pocket springs respond to body contours and help reduce movement felt by a partner.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-duallayer.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-duallayer.webp' ),
 		),
 		array(
 			'kicker'      => 'Anti-static fabric technology',
 			'title'       => 'StatFree®',
 			'description' => 'A fabric developed with a Belgian partner to help dissipate static charge.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-statfree.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-statfree.webp' ),
 		),
 		array(
 			'kicker'      => 'Cooling fabric technology',
 			'title'       => 'IceSleep™ with IcyYarn™',
 			'description' => 'A cooling knit designed to give the mattress surface a cooler feel.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-icesleep.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-icesleep.webp' ),
 		),
 		array(
 			'kicker'      => 'The power of two',
 			'title'       => 'DuoCare™',
 			'description' => 'Combines the cooling feel of IceSleep with the anti-static properties of StatFree.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-duocare.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-duocare.webp' ),
 		),
 		array(
 			'kicker'      => 'Advanced latex technology',
 			'title'       => 'RF-Tec™',
 			'description' => 'Uses radio-frequency heating during latex production to help create a more uniform comfort layer.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/tech-rftec.png' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/tech-rftec.webp' ),
 		),
 	);
 }
@@ -433,7 +433,7 @@ $india_heading   = '' !== $india_heading ? $india_heading : 'A Global Legacy, Ma
 $india_body      = $has_acf ? trim( (string) get_field( 'story_india_body', $post_id ) ) : '';
 $india_body      = '' !== $india_body ? $india_body : 'Some sleepers want firmer support. Others prefer softer cushioning or a cooler-feeling surface. Goodnite India offers a range of mattress feels so families can choose what works for them.';
 $india_img_raw   = $has_acf ? get_field( 'story_india_image', $post_id ) : null;
-$india_img_url   = goodnite_resolve_image_url( $india_img_raw, 'images/story-india-family.png' );
+$india_img_url   = goodnite_resolve_image_url( $india_img_raw, 'images/story-india-family.webp' );
 $india_img_alt   = $has_acf ? trim( (string) get_field( 'story_india_image_alt', $post_id ) ) : '';
 if ( '' === $india_img_alt && is_array( $india_img_raw ) && ! empty( $india_img_raw['alt'] ) ) {
 	$india_img_alt = (string) $india_img_raw['alt'];
