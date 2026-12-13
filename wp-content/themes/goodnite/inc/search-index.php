@@ -14,14 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Compile the global search index for products, collections, technologies and pages.
  *
- * @param bool $include_thumbnails Whether to include thumbnail URLs (omitted in header modal JSON).
  * @return array
  */
-function goodnite_search_index( bool $include_thumbnails = true ): array {
-	static $cache = array();
-	$cache_key    = $include_thumbnails ? 'full' : 'compact';
-	if ( isset( $cache[ $cache_key ] ) ) {
-		return $cache[ $cache_key ];
+function goodnite_search_index(): array {
+	static $index = null;
+	if ( null !== $index ) {
+		return $index;
 	}
 
 	$index = array();
@@ -73,7 +71,7 @@ function goodnite_search_index( bool $include_thumbnails = true ): array {
 		'description' => 'The Complete Goodnite Collection',
 		'keywords'    => array( 'All Mattresses', 'The Goodnite Collection', 'Shop All', 'Dreamer', 'Love', 'Signature' ),
 		'aliases'     => array( 'Mattresses' ),
-		'thumbnail'   => goodnite_asset_url( 'images/collection-hero-desktop-v2.webp' ),
+		'thumbnail'   => goodnite_asset_url( 'images/collection-hero-desktop-v2.png' ),
 		'status'      => 'published',
 	);
 
@@ -97,37 +95,37 @@ function goodnite_search_index( bool $include_thumbnails = true ): array {
 			'title'       => 'IceSleep™',
 			'description' => 'Cooling fabric technology for active heat dissipation',
 			'keywords'    => array( 'cooling', 'cool', 'fabric', 'icesleep', 'temperature' ),
-			'image'       => 'goodnite-technology-fabric-v2.webp',
+			'image'       => 'goodnite-technology-fabric-v2.png',
 		),
 		array(
 			'title'       => 'StatFree®',
 			'description' => 'Anti-static carbon-thread yarn technology',
 			'keywords'    => array( 'anti-static', 'static', 'fabric', 'statfree', 'stress' ),
-			'image'       => 'goodnite-technology-fabric-v2.webp',
+			'image'       => 'goodnite-technology-fabric-v2.png',
 		),
 		array(
 			'title'       => 'Double Posture Coil® (DPC®)',
 			'description' => 'Dual-stage posture-focused coil support system',
 			'keywords'    => array( 'dpc', 'coil', 'spring', 'posture', 'support', 'back' ),
-			'image'       => 'goodnite-technology-coil-v2.webp',
+			'image'       => 'goodnite-technology-coil-v2.png',
 		),
 		array(
 			'title'       => 'Pocketed Spring',
 			'description' => 'Independently responsive springs with motion isolation',
 			'keywords'    => array( 'pocket spring', 'pocketed', 'springs', 'motion isolation', 'coil' ),
-			'image'       => 'goodnite-technology-coil-v2.webp',
+			'image'       => 'goodnite-technology-coil-v2.png',
 		),
 		array(
 			'title'       => 'Natural Latex',
 			'description' => 'Naturally breathable and contouring comfort core',
 			'keywords'    => array( 'latex', 'natural', 'organic', 'breathable', 'comfort' ),
-			'image'       => 'goodnite-technology-material-v2.webp',
+			'image'       => 'goodnite-technology-material-v2.png',
 		),
 		array(
 			'title'       => 'Memory Foam',
 			'description' => 'Adaptive pressure-relieving body contouring foam',
 			'keywords'    => array( 'memory foam', 'foam', 'pressure relief', 'contouring' ),
-			'image'       => 'goodnite-technology-material-v2.webp',
+			'image'       => 'goodnite-technology-material-v2.png',
 		),
 	);
 
@@ -173,18 +171,10 @@ function goodnite_search_index( bool $include_thumbnails = true ): array {
 		'description' => 'Since 1989: Goodnite heritage, Malaysian manufacturing, awards, and sleep innovation',
 		'keywords'    => array( 'our story', 'about', 'heritage', 'legacy', '1989', 'malaysia', 'awards', 'milestones', 'manufacturing', 'factory', 'india' ),
 		'aliases'     => array( 'About Us', 'Heritage', 'Brand Story' ),
-		'thumbnail'   => goodnite_asset_url( 'images/story-hero-human.webp' ),
+		'thumbnail'   => goodnite_asset_url( 'images/story-hero-human.png' ),
 		'status'      => 'published',
 	);
 
-	if ( ! $include_thumbnails ) {
-		foreach ( $index as &$entry ) {
-			unset( $entry['thumbnail'] );
-		}
-		unset( $entry );
-	}
-
-	$cache[ $cache_key ] = $index;
 	return $index;
 }
 

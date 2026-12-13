@@ -221,10 +221,10 @@ function goodnite_get_product_data( ?int $post_id = null ): array {
 			$pills = get_field( 'pdp_feature_pills', $post_id );
 			if ( ! empty( $pills ) && is_array( $pills ) ) {
 				$preset_icons = array(
-					'core-support'       => 'PDP Icons/Core Support.webp',
-					'natural-freshness'  => 'PDP Icons/Natural Freshness.webp',
-					'quilted-finish'     => 'PDP Icons/Quilted Finish.webp',
-					'responsive-comfort' => 'PDP Icons/Responsive Comfort.webp',
+					'core-support'       => 'PDP Icons/Core Support.png',
+					'natural-freshness'  => 'PDP Icons/Natural Freshness.png',
+					'quilted-finish'     => 'PDP Icons/Quilted Finish.png',
+					'responsive-comfort' => 'PDP Icons/Responsive Comfort.png',
 				);
 				$parsed_pills = array();
 				foreach ( $pills as $pill ) {

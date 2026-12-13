@@ -1,7 +1,7 @@
 <?php
 /**
  * Script and style enqueuing.
- * Modular, clean, production-level architecture with automatic minified asset resolution.
+ * Modular, clean, production-level architecture.
  *
  * @package Goodnite
  */
@@ -13,85 +13,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Resolve the production (minified when available) relative asset path and version.
- *
- * @param string $relative_path Path relative to assets/ (e.g. 'css/theme.css').
- * @return array{path: string, uri: string, ver: string}|null
- */
-function goodnite_resolve_asset_file( string $relative_path ): ?array {
-	$theme_dir = get_template_directory();
-	$theme_uri = get_template_directory_uri();
-	$use_min   = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG );
-
-	if ( $use_min ) {
-		$min_rel = (string) preg_replace( '/\.(css|js)$/i', '.min.$1', $relative_path );
-		$min_abs = $theme_dir . '/assets/' . $min_rel;
-		if ( $min_rel !== $relative_path && file_exists( $min_abs ) ) {
-			return array(
-				'path' => $min_abs,
-				'uri'  => $theme_uri . '/assets/' . $min_rel,
-				'ver'  => (string) filemtime( $min_abs ),
-			);
-		}
-	}
-
-	$abs = $theme_dir . '/assets/' . $relative_path;
-	if ( ! file_exists( $abs ) ) {
-		return null;
-	}
-
-	return array(
-		'path' => $abs,
-		'uri'  => $theme_uri . '/assets/' . $relative_path,
-		'ver'  => (string) filemtime( $abs ),
-	);
-}
-
-/**
- * Enqueue a theme stylesheet with automatic minification and cache-busting.
- *
- * @param string $handle        Style handle.
- * @param string $relative_path Path relative to assets/.
- * @param array  $deps          Dependencies.
- */
-function goodnite_enqueue_theme_style( string $handle, string $relative_path, array $deps = array() ): void {
-	$asset = goodnite_resolve_asset_file( $relative_path );
-	if ( null === $asset ) {
-		return;
-	}
-	wp_enqueue_style( $handle, $asset['uri'], $deps, $asset['ver'] );
-}
-
-/**
- * Enqueue a deferred theme script with automatic minification and cache-busting.
- *
- * @param string $handle        Script handle.
- * @param string $relative_path Path relative to assets/.
- * @param array  $deps          Dependencies.
- * @return bool Whether the script was enqueued.
- */
-function goodnite_enqueue_theme_script( string $handle, string $relative_path, array $deps = array() ): bool {
-	$asset = goodnite_resolve_asset_file( $relative_path );
-	if ( null === $asset ) {
-		return false;
-	}
-	wp_enqueue_script( $handle, $asset['uri'], $deps, $asset['ver'], true );
-	wp_script_add_data( $handle, 'strategy', 'defer' );
-	return true;
-}
-
-/**
  * Enqueue styles and scripts for front-end.
  */
 function goodnite_enqueue_assets(): void {
-	// 1. Primary theme stylesheet & JS (Globals, Reset, Header, Navigation, Footer).
-	goodnite_enqueue_theme_style( 'goodnite-theme', 'css/theme.css' );
-	goodnite_enqueue_theme_script( 'goodnite-theme', 'js/theme.js' );
+	$css_file = get_template_directory() . '/assets/css/theme.css';
+	$js_file  = get_template_directory() . '/assets/js/theme.js';
+	$css_ver  = file_exists( $css_file ) ? (string) filemtime( $css_file ) : '1.2.0';
+	$js_ver   = file_exists( $js_file ) ? (string) filemtime( $js_file ) : '1.2.0';
+
+	// 1. Primary theme stylesheet (Globals, Reset, Header, Navigation, Footer).
+	wp_enqueue_style(
+		'goodnite-theme',
+		get_template_directory_uri() . '/assets/css/theme.css',
+		array(),
+		$css_ver
+	);
+
+	// Primary modular JavaScript.
+	wp_enqueue_script(
+		'goodnite-theme',
+		get_template_directory_uri() . '/assets/js/theme.js',
+		array(),
+		$js_ver,
+		true
+	);
+	wp_script_add_data( 'goodnite-theme', 'strategy', 'defer' );
 
 	$is_hospitality = function_exists( 'goodnite_is_hospitality_page' ) && goodnite_is_hospitality_page();
 	$is_our_story   = function_exists( 'goodnite_is_our_story_page' ) && goodnite_is_our_story_page();
 
-	// 2. Homepage & Inner Shared Stylesheet (Consolidated styles for hero, splits, and grids).
+	// 2. Homepage & Inner Shared Stylesheet (Consolidated production-grade styles for hero, splits, and grids).
 	$is_home_screen = is_front_page()
 		|| is_home()
 		|| is_page_template( 'page-templates/template-home.php' )
@@ -99,11 +50,29 @@ function goodnite_enqueue_assets(): void {
 		|| is_page( array( 'home', 'homepage', 'find-your-mattress', 'stores' ) );
 
 	if ( $is_home_screen || $is_hospitality || $is_our_story ) {
-		goodnite_enqueue_theme_style( 'goodnite-home', 'css/home.css', array( 'goodnite-theme' ) );
+		$home_css = get_template_directory() . '/assets/css/home.css';
+		if ( file_exists( $home_css ) ) {
+			wp_enqueue_style(
+				'goodnite-home',
+				get_template_directory_uri() . '/assets/css/home.css',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $home_css )
+			);
+		}
 	}
 
 	if ( $is_home_screen ) {
-		goodnite_enqueue_theme_script( 'goodnite-home', 'js/home.js', array( 'goodnite-theme' ) );
+		$home_js = get_template_directory() . '/assets/js/home.js';
+		if ( file_exists( $home_js ) ) {
+			wp_enqueue_script(
+				'goodnite-home',
+				get_template_directory_uri() . '/assets/js/home.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $home_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-home', 'strategy', 'defer' );
+		}
 	}
 
 	// 3. Modular Product Page Sections (Enqueued conditionally only on PDP & product preview).
@@ -114,19 +83,37 @@ function goodnite_enqueue_assets(): void {
 
 	if ( $is_pdp ) {
 		$pdp_sections = array(
-			'hero'            => 'css/product/hero.css',
-			'construction'    => 'css/product/construction.css',
-			'technologies'    => 'css/product/technologies.css',
-			'recommendations' => 'css/product/recommendations.css',
-			'faq'             => 'css/product/faq.css',
-			'dialogs'         => 'css/product/dialogs.css',
+			'hero'            => 'hero.css',
+			'construction'    => 'construction.css',
+			'technologies'    => 'technologies.css',
+			'recommendations' => 'recommendations.css',
+			'faq'             => 'faq.css',
+			'dialogs'         => 'dialogs.css',
 		);
 
-		foreach ( $pdp_sections as $pdp_key => $pdp_rel ) {
-			goodnite_enqueue_theme_style( 'goodnite-pdp-' . $pdp_key, $pdp_rel, array( 'goodnite-theme' ) );
+		foreach ( $pdp_sections as $pdp_key => $pdp_file ) {
+			$file_path = get_template_directory() . '/assets/css/product/' . $pdp_file;
+			if ( file_exists( $file_path ) ) {
+				wp_enqueue_style(
+					'goodnite-pdp-' . $pdp_key,
+					get_template_directory_uri() . '/assets/css/product/' . $pdp_file,
+					array( 'goodnite-theme' ),
+					(string) filemtime( $file_path )
+				);
+			}
 		}
 
-		goodnite_enqueue_theme_script( 'goodnite-product', 'js/product.js', array( 'goodnite-theme' ) );
+		$prod_js = get_template_directory() . '/assets/js/product.js';
+		if ( file_exists( $prod_js ) ) {
+			wp_enqueue_script(
+				'goodnite-product',
+				get_template_directory_uri() . '/assets/js/product.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $prod_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-product', 'strategy', 'defer' );
+		}
 	}
 
 	// 4. Collection Page (PLP) & WooCommerce Catalog Archives.
@@ -136,8 +123,28 @@ function goodnite_enqueue_assets(): void {
 		|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() );
 
 	if ( $is_col ) {
-		goodnite_enqueue_theme_style( 'goodnite-collection', 'css/collection.css', array( 'goodnite-theme' ) );
-		goodnite_enqueue_theme_script( 'goodnite-collection', 'js/collection.js', array( 'goodnite-theme' ) );
+		$col_css = get_template_directory() . '/assets/css/collection.css';
+		$col_js  = get_template_directory() . '/assets/js/collection.js';
+
+		if ( file_exists( $col_css ) ) {
+			wp_enqueue_style(
+				'goodnite-collection',
+				get_template_directory_uri() . '/assets/css/collection.css',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $col_css )
+			);
+		}
+
+		if ( file_exists( $col_js ) ) {
+			wp_enqueue_script(
+				'goodnite-collection',
+				get_template_directory_uri() . '/assets/js/collection.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $col_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-collection', 'strategy', 'defer' );
+		}
 	}
 
 	// 5. Policy Page Template.
@@ -146,8 +153,28 @@ function goodnite_enqueue_assets(): void {
 		|| is_page( array( 'terms', 'privacy', 'privacy-policy', 'shipping-delivery', 'returns-refunds', 'warranty' ) );
 
 	if ( $is_policy ) {
-		goodnite_enqueue_theme_style( 'goodnite-policy', 'css/policy.css', array( 'goodnite-theme' ) );
-		goodnite_enqueue_theme_script( 'goodnite-policy', 'js/policy.js', array( 'goodnite-theme' ) );
+		$pol_css = get_template_directory() . '/assets/css/policy.css';
+		$pol_js  = get_template_directory() . '/assets/js/policy.js';
+
+		if ( file_exists( $pol_css ) ) {
+			wp_enqueue_style(
+				'goodnite-policy',
+				get_template_directory_uri() . '/assets/css/policy.css',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $pol_css )
+			);
+		}
+
+		if ( file_exists( $pol_js ) ) {
+			wp_enqueue_script(
+				'goodnite-policy',
+				get_template_directory_uri() . '/assets/js/policy.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $pol_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-policy', 'strategy', 'defer' );
+		}
 	}
 
 	// 6. Contact Us Page.
@@ -156,8 +183,28 @@ function goodnite_enqueue_assets(): void {
 		|| is_page( array( 'contact', 'contact-us' ) );
 
 	if ( $is_contact ) {
-		goodnite_enqueue_theme_style( 'goodnite-contact', 'css/contact.css', array( 'goodnite-theme' ) );
-		if ( goodnite_enqueue_theme_script( 'goodnite-contact', 'js/contact.js', array( 'goodnite-theme' ) ) ) {
+		$cnt_css = get_template_directory() . '/assets/css/contact.css';
+		$cnt_js  = get_template_directory() . '/assets/js/contact.js';
+
+		if ( file_exists( $cnt_css ) ) {
+			wp_enqueue_style(
+				'goodnite-contact',
+				get_template_directory_uri() . '/assets/css/contact.css',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $cnt_css )
+			);
+		}
+
+		if ( file_exists( $cnt_js ) ) {
+			wp_enqueue_script(
+				'goodnite-contact',
+				get_template_directory_uri() . '/assets/js/contact.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $cnt_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-contact', 'strategy', 'defer' );
+
 			wp_localize_script(
 				'goodnite-contact',
 				'goodnite_contact_params',
@@ -171,8 +218,28 @@ function goodnite_enqueue_assets(): void {
 
 	// 7. Hospitality Page.
 	if ( $is_hospitality ) {
-		goodnite_enqueue_theme_style( 'goodnite-hospitality', 'css/hospitality.css', array( 'goodnite-theme', 'goodnite-home' ) );
-		if ( goodnite_enqueue_theme_script( 'goodnite-hospitality', 'js/hospitality.js', array( 'goodnite-theme' ) ) ) {
+		$hosp_css = get_template_directory() . '/assets/css/hospitality.css';
+		$hosp_js  = get_template_directory() . '/assets/js/hospitality.js';
+
+		if ( file_exists( $hosp_css ) ) {
+			wp_enqueue_style(
+				'goodnite-hospitality',
+				get_template_directory_uri() . '/assets/css/hospitality.css',
+				array( 'goodnite-theme', 'goodnite-home' ),
+				(string) filemtime( $hosp_css )
+			);
+		}
+
+		if ( file_exists( $hosp_js ) ) {
+			wp_enqueue_script(
+				'goodnite-hospitality',
+				get_template_directory_uri() . '/assets/js/hospitality.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $hosp_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-hospitality', 'strategy', 'defer' );
+
 			wp_localize_script(
 				'goodnite-hospitality',
 				'goodnite_hospitality_params',
@@ -186,13 +253,33 @@ function goodnite_enqueue_assets(): void {
 
 	// 8. Our Story Page.
 	if ( $is_our_story ) {
-		goodnite_enqueue_theme_style( 'goodnite-our-story', 'css/our-story.css', array( 'goodnite-theme', 'goodnite-home' ) );
-		if ( goodnite_enqueue_theme_script( 'goodnite-our-story', 'js/our-story.js', array( 'goodnite-theme' ) ) ) {
+		$story_css = get_template_directory() . '/assets/css/our-story.css';
+		$story_js  = get_template_directory() . '/assets/js/our-story.js';
+
+		if ( file_exists( $story_css ) ) {
+			wp_enqueue_style(
+				'goodnite-our-story',
+				get_template_directory_uri() . '/assets/css/our-story.css',
+				array( 'goodnite-theme', 'goodnite-home' ),
+				(string) filemtime( $story_css )
+			);
+		}
+
+		if ( file_exists( $story_js ) ) {
+			wp_enqueue_script(
+				'goodnite-our-story',
+				get_template_directory_uri() . '/assets/js/our-story.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $story_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-our-story', 'strategy', 'defer' );
+
 			wp_localize_script(
 				'goodnite-our-story',
 				'goodnite_our_story_params',
 				array(
-					'award_placeholder_url' => goodnite_asset_url( 'images/icons/award-trophy.webp' ),
+					'award_placeholder_url' => goodnite_asset_url( 'images/icons/award-trophy.png' ),
 				)
 			);
 		}

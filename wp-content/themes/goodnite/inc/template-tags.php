@@ -106,12 +106,7 @@ function goodnite_url( mixed $value, string $fallback = '/' ): string {
  * @return string
  */
 function goodnite_get_page_url_by_template( string $template, string $fallback ): string {
-	static $cache = null;
-
-	if ( null === $cache ) {
-		$stored = get_transient( 'goodnite_template_urls_v1' );
-		$cache  = is_array( $stored ) ? $stored : array();
-	}
+	static $cache = array();
 
 	if ( isset( $cache[ $template ] ) ) {
 		return $cache[ $template ];
@@ -133,24 +128,13 @@ function goodnite_get_page_url_by_template( string $template, string $fallback )
 		$permalink = get_permalink( (int) $pages[0] );
 		if ( is_string( $permalink ) && '' !== $permalink ) {
 			$cache[ $template ] = $permalink;
-			set_transient( 'goodnite_template_urls_v1', $cache, HOUR_IN_SECONDS );
 			return $permalink;
 		}
 	}
 
 	$cache[ $template ] = goodnite_url( $fallback );
-	set_transient( 'goodnite_template_urls_v1', $cache, HOUR_IN_SECONDS );
 	return $cache[ $template ];
 }
-
-/**
- * Flush cached page template URLs when pages are saved or deleted.
- */
-function goodnite_flush_template_url_cache(): void {
-	delete_transient( 'goodnite_template_urls_v1' );
-}
-add_action( 'save_post_page', 'goodnite_flush_template_url_cache' );
-add_action( 'deleted_post', 'goodnite_flush_template_url_cache' );
 
 /**
  * Render an accessible inline SVG icon.
@@ -231,7 +215,7 @@ function goodnite_logo(): void {
 		'<a class="brand-logo-link focus-ring" href="%1$s" rel="home" aria-label="%2$s"><img class="brand-logo-image" src="%3$s" alt="Goodnite 1989" width="180" height="48"></a>',
 		esc_url( home_url( '/' ) ),
 		esc_attr__( 'Goodnite India home', 'goodnite' ),
-		esc_url( goodnite_asset_url( 'images/Brand Logo.webp' ) )
+		esc_url( goodnite_asset_url( 'images/Brand Logo.png' ) )
 	);
 }
 

@@ -39,22 +39,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php
 		endif;
 	elseif ( function_exists( 'goodnite_is_hospitality_page' ) && goodnite_is_hospitality_page() ) :
-		$hosp_id                 = get_queried_object_id();
-		$hosp_preload_desktop    = ( function_exists( 'get_field' ) && function_exists( 'goodnite_resolve_image_url' ) )
+		$hosp_id          = get_queried_object_id();
+		$hosp_preload_url = ( function_exists( 'get_field' ) && function_exists( 'goodnite_resolve_image_url' ) )
 			? goodnite_resolve_image_url( get_field( 'hosp_hero_desktop_image', $hosp_id ), 'images/goodnite-hospitality-desktop.webp' )
 			: goodnite_asset_url( 'images/goodnite-hospitality-desktop.webp' );
-		$hosp_preload_mobile     = ( function_exists( 'get_field' ) && function_exists( 'goodnite_resolve_image_url' ) )
-			? goodnite_resolve_image_url( get_field( 'hosp_hero_mobile_image', $hosp_id ), 'images/goodnite-hospitality-mobile.webp' )
-			: goodnite_asset_url( 'images/goodnite-hospitality-mobile.webp' );
 		?>
-	<link rel="preload" as="image" href="<?php echo esc_url( $hosp_preload_desktop ); ?>" media="(min-width: 768px)" fetchpriority="high">
-	<link rel="preload" as="image" href="<?php echo esc_url( $hosp_preload_mobile ); ?>" media="(max-width: 767px)" fetchpriority="high">
+	<link rel="preload" as="image" href="<?php echo esc_url( $hosp_preload_url ); ?>" fetchpriority="high">
 		<?php
 	elseif ( function_exists( 'goodnite_is_our_story_page' ) && goodnite_is_our_story_page() ) :
 		$story_id          = get_queried_object_id();
 		$story_preload_url = ( function_exists( 'get_field' ) && function_exists( 'goodnite_resolve_image_url' ) )
-			? goodnite_resolve_image_url( get_field( 'story_hero_image', $story_id ), 'images/story-hero-human.webp' )
-			: goodnite_asset_url( 'images/story-hero-human.webp' );
+			? goodnite_resolve_image_url( get_field( 'story_hero_image', $story_id ), 'images/story-hero-human.png' )
+			: goodnite_asset_url( 'images/story-hero-human.png' );
 		?>
 	<link rel="preload" as="image" href="<?php echo esc_url( $story_preload_url ); ?>" fetchpriority="high">
 		<?php

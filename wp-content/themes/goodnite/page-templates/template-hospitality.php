@@ -65,26 +65,26 @@ if ( ! empty( $acf_logos ) && is_array( $acf_logos ) ) {
 }
 if ( empty( $client_logos ) ) {
 	$default_logos = array(
-		array( 'file' => '01-Marriott-Putrajaya.webp', 'name' => 'Marriott Putrajaya' ),
-		array( 'file' => '02-Hyatt.webp', 'name' => 'Hyatt' ),
-		array( 'file' => '03-The-Ritz-Carlton-Langkawi.webp', 'name' => 'The Ritz-Carlton Langkawi' ),
-		array( 'file' => '04-Le-Meridien-Putrajaya.webp', 'name' => 'Le Méridien Putrajaya' ),
-		array( 'file' => '05-Sofitel.webp', 'name' => 'Sofitel' ),
-		array( 'file' => '06-Wyndham.webp', 'name' => 'Wyndham' ),
-		array( 'file' => '07-Ramada-Kuala-Lumpur.webp', 'name' => 'Ramada Kuala Lumpur' ),
-		array( 'file' => '08-Banyan-Tree-Kuala-Lumpur.webp', 'name' => 'Banyan Tree Kuala Lumpur' ),
-		array( 'file' => '09-Mercure.webp', 'name' => 'Mercure' ),
-		array( 'file' => '10-ibis.webp', 'name' => 'ibis' ),
-		array( 'file' => '11-Genting.webp', 'name' => 'Genting' ),
-		array( 'file' => '12-ibis-Styles.webp', 'name' => 'ibis Styles' ),
-		array( 'file' => '13-Berjaya.webp', 'name' => 'Berjaya' ),
-		array( 'file' => '14-Amari-SPICE-Penang.webp', 'name' => 'Amari SPICE Penang' ),
-		array( 'file' => '15-Sunway.webp', 'name' => 'Sunway' ),
-		array( 'file' => '16-Fraser-Place-Puteri-Harbour.webp', 'name' => 'Fraser Place Puteri Harbour' ),
-		array( 'file' => '17-Star-Cruises.webp', 'name' => 'Star Cruises' ),
-		array( 'file' => '18-OZO-Medini.webp', 'name' => 'OZO Medini' ),
-		array( 'file' => '19-Royale-Chulan-Penang.webp', 'name' => 'Royale Chulan Penang' ),
-		array( 'file' => '20-Cititel-Express.webp', 'name' => 'Cititel Express' ),
+		array( 'file' => '01-Marriott-Putrajaya.png', 'name' => 'Marriott Putrajaya' ),
+		array( 'file' => '02-Hyatt.png', 'name' => 'Hyatt' ),
+		array( 'file' => '03-The-Ritz-Carlton-Langkawi.png', 'name' => 'The Ritz-Carlton Langkawi' ),
+		array( 'file' => '04-Le-Meridien-Putrajaya.png', 'name' => 'Le Méridien Putrajaya' ),
+		array( 'file' => '05-Sofitel.png', 'name' => 'Sofitel' ),
+		array( 'file' => '06-Wyndham.png', 'name' => 'Wyndham' ),
+		array( 'file' => '07-Ramada-Kuala-Lumpur.png', 'name' => 'Ramada Kuala Lumpur' ),
+		array( 'file' => '08-Banyan-Tree-Kuala-Lumpur.png', 'name' => 'Banyan Tree Kuala Lumpur' ),
+		array( 'file' => '09-Mercure.png', 'name' => 'Mercure' ),
+		array( 'file' => '10-ibis.png', 'name' => 'ibis' ),
+		array( 'file' => '11-Genting.png', 'name' => 'Genting' ),
+		array( 'file' => '12-ibis-Styles.png', 'name' => 'ibis Styles' ),
+		array( 'file' => '13-Berjaya.png', 'name' => 'Berjaya' ),
+		array( 'file' => '14-Amari-SPICE-Penang.png', 'name' => 'Amari SPICE Penang' ),
+		array( 'file' => '15-Sunway.png', 'name' => 'Sunway' ),
+		array( 'file' => '16-Fraser-Place-Puteri-Harbour.png', 'name' => 'Fraser Place Puteri Harbour' ),
+		array( 'file' => '17-Star-Cruises.png', 'name' => 'Star Cruises' ),
+		array( 'file' => '18-OZO-Medini.png', 'name' => 'OZO Medini' ),
+		array( 'file' => '19-Royale-Chulan-Penang.png', 'name' => 'Royale Chulan Penang' ),
+		array( 'file' => '20-Cititel-Express.png', 'name' => 'Cititel Express' ),
 	);
 	foreach ( $default_logos as $logo ) {
 		$client_logos[] = array(
@@ -100,7 +100,7 @@ $scale_heading   = '' !== $scale_heading ? $scale_heading : 'Scale You Can Plan 
 $scale_body      = $has_acf ? trim( (string) get_field( 'hosp_scale_body', $post_id ) ) : '';
 $scale_body      = '' !== $scale_body ? $scale_body : 'Built for scale: decades of sleep expertise, backed by integrated facilities that keep quality consistent from the first room to the last.';
 $scale_img_raw   = $has_acf ? get_field( 'hosp_scale_image', $post_id ) : null;
-$scale_img_url   = goodnite_resolve_image_url( $scale_img_raw, 'images/goodnite-factory.webp' );
+$scale_img_url   = goodnite_resolve_image_url( $scale_img_raw, 'images/goodnite-factory.png' );
 $scale_img_alt   = $has_acf ? trim( (string) get_field( 'hosp_scale_image_alt', $post_id ) ) : '';
 if ( '' === $scale_img_alt && is_array( $scale_img_raw ) && ! empty( $scale_img_raw['alt'] ) ) {
 	$scale_img_alt = (string) $scale_img_raw['alt'];
@@ -170,7 +170,7 @@ if ( empty( $solutions_cards ) ) {
 		array(
 			'title'       => 'Residences & Institutions',
 			'description' => 'Dependable, durable comfort for serviced apartments, hospitality-led residences and institutional projects.',
-			'image_url'   => goodnite_asset_url( 'images/goodnite-residences-institutions.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/goodnite-residences-institutions.png' ),
 			'alt'         => 'A calm serviced-residence bedroom with a Goodnite mattress, warm timber storage and natural daylight',
 			'width'       => 1152,
 			'height'      => 1536,
@@ -191,7 +191,7 @@ if ( ! empty( $acf_range ) && is_array( $acf_range ) ) {
 			$range_items[] = array(
 				'title'       => (string) $item['title'],
 				'description' => (string) ( $item['description'] ?? '' ),
-				'image_url'   => goodnite_resolve_image_url( $item['image'] ?? null, 'images/hospitality-royal-kingdom.webp' ),
+				'image_url'   => goodnite_resolve_image_url( $item['image'] ?? null, 'images/hospitality-royal-kingdom.jpg' ),
 				'alt'         => trim( (string) ( $item['alt'] ?? '' ) ) ?: (string) $item['title'],
 				'url'         => trim( (string) ( $item['url'] ?? '' ) ) ?: '#enquiry',
 				'cta_label'   => trim( (string) ( $item['cta_label'] ?? '' ) ) ?: 'Learn more',
@@ -206,7 +206,7 @@ if ( empty( $range_items ) ) {
 		array(
 			'title'       => 'Royal Kingdom',
 			'description' => 'Layered memory foam, micro coils and pocket spring support for a refined sleep experience.',
-			'image_url'   => goodnite_asset_url( 'images/hospitality-royal-kingdom.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/hospitality-royal-kingdom.jpg' ),
 			'alt'         => 'Royal Kingdom mattress in a sunlit bedroom',
 			'url'         => '/mattresses/royal-kingdom',
 			'cta_label'   => 'Learn more',
@@ -216,7 +216,7 @@ if ( empty( $range_items ) ) {
 		array(
 			'title'       => 'Crown Jewel',
 			'description' => 'High-resilience comfort layers and a pocket spring system with reinforced edge support.',
-			'image_url'   => goodnite_asset_url( 'images/hospitality-crown-jewel.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/hospitality-crown-jewel.jpg' ),
 			'alt'         => 'Crown Jewel mattress in a bedroom',
 			'url'         => '/mattresses/crown-jewel',
 			'cta_label'   => 'Learn more',
@@ -226,7 +226,7 @@ if ( empty( $range_items ) ) {
 		array(
 			'title'       => 'Signature ET',
 			'description' => 'A cushioned Euro top with pocket spring support, designed for plush comfort and pressure relief.',
-			'image_url'   => goodnite_asset_url( 'images/hospitality-signature-et.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/hospitality-signature-et.jpg' ),
 			'alt'         => 'Signature ET mattress in a bedroom',
 			'url'         => '/mattresses/signature-et',
 			'cta_label'   => 'Learn more',
@@ -236,7 +236,7 @@ if ( empty( $range_items ) ) {
 		array(
 			'title'       => 'Dual Comfort',
 			'description' => 'Reversible soft and firm comfort gives teams a choice of two feels in one mattress.',
-			'image_url'   => goodnite_asset_url( 'images/hospitality-dual-comfort.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/hospitality-dual-comfort.jpg' ),
 			'alt'         => 'Dual Comfort mattress in a bedroom',
 			'url'         => '/mattresses/dual-comfort',
 			'cta_label'   => 'Learn more',
@@ -246,7 +246,7 @@ if ( empty( $range_items ) ) {
 		array(
 			'title'       => 'Posture Coil',
 			'description' => 'Responsive pocket springs and comfort layers provide balanced support for frequent-use rooms.',
-			'image_url'   => goodnite_asset_url( 'images/hospitality-posture-coil.webp' ),
+			'image_url'   => goodnite_asset_url( 'images/hospitality-posture-coil.jpg' ),
 			'alt'         => 'Posture Coil mattress in a bedroom',
 			'url'         => '/mattresses/posture-coil',
 			'cta_label'   => 'Learn more',
@@ -270,7 +270,7 @@ if ( ! empty( $acf_patents ) && is_array( $acf_patents ) ) {
 				'kicker'      => (string) ( $item['kicker'] ?? '' ),
 				'title'       => (string) $item['title'],
 				'description' => (string) ( $item['description'] ?? '' ),
-				'icon_url'    => goodnite_resolve_image_url( $item['icon'] ?? null, 'images/icons/patent-posture.webp' ),
+				'icon_url'    => goodnite_resolve_image_url( $item['icon'] ?? null, 'images/icons/patent-posture.png' ),
 			);
 		}
 	}
@@ -281,37 +281,37 @@ if ( empty( $patents_items ) ) {
 			'kicker'      => 'Advanced support system',
 			'title'       => 'Posture Pro™',
 			'description' => 'The patented Posture Pro spring system gives targeted support for spine and posture alignment, for undisturbed sleep.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-posture.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-posture.png' ),
 		),
 		array(
 			'kicker'      => 'Comfort layers',
 			'title'       => 'Pressure-Relief',
 			'description' => 'Engineered comfort layers spread body pressure evenly to reduce tension points and help the body relax.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-pressure.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-pressure.png' ),
 		),
 		array(
 			'kicker'      => 'Ventilation system',
 			'title'       => 'Airflow Max™',
 			'description' => 'The patented Airflow Max design keeps air circulating, so the mattress stays fresh, cool and hygienic.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-airflow.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-airflow.png' ),
 		),
 		array(
 			'kicker'      => 'Anti-microbial protection',
 			'title'       => 'Guard Shield™',
 			'description' => 'Built-in protection helps inhibit the growth of bacteria, dust mites and mould for a healthier sleep environment.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-shield.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-shield.png' ),
 		),
 		array(
 			'kicker'      => 'Edge support system',
 			'title'       => 'Edge-Lock™',
 			'description' => 'Reinforced edge support helps prevent sagging and roll-off, making more of the sleep surface usable.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-edge.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-edge.png' ),
 		),
 		array(
 			'kicker'      => 'Long-lasting durability',
 			'title'       => 'Dura-Core™',
 			'description' => 'A high-density, resilient core is engineered for lasting performance and consistent comfort over the years.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/patent-core.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/patent-core.png' ),
 		),
 	);
 }
@@ -397,7 +397,7 @@ if ( ! empty( $acf_process ) && is_array( $acf_process ) ) {
 			$process_steps[] = array(
 				'title'       => (string) $step['title'],
 				'description' => (string) ( $step['description'] ?? '' ),
-				'icon_url'    => goodnite_resolve_image_url( $step['icon'] ?? null, 'images/icons/step-share.webp' ),
+				'icon_url'    => goodnite_resolve_image_url( $step['icon'] ?? null, 'images/icons/step-share.png' ),
 			);
 		}
 	}
@@ -407,22 +407,22 @@ if ( empty( $process_steps ) ) {
 		array(
 			'title'       => 'Share your project',
 			'description' => 'Tell us about your property, rooms and timeline. A few details are enough to begin.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/step-share.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/step-share.png' ),
 		),
 		array(
 			'title'       => 'Match the range',
 			'description' => 'We recommend Goodnite mattresses that fit your guests, brand standard and budget.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/step-match.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/step-match.png' ),
 		),
 		array(
 			'title'       => 'Review and refine',
 			'description' => 'Our team works through specifications with you and your design or procurement partners.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/step-review.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/step-review.png' ),
 		),
 		array(
 			'title'       => 'Plan supply',
 			'description' => 'We align on quantities and delivery so your rooms are ready when you are.',
-			'icon_url'    => goodnite_asset_url( 'images/icons/step-supply.webp' ),
+			'icon_url'    => goodnite_asset_url( 'images/icons/step-supply.png' ),
 		),
 	);
 }

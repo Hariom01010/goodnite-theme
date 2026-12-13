@@ -33,10 +33,10 @@ return [
     'collection_url' => '/mattresses/dreamer',
     'intro' => 'Everyday comfort, thoughtfully engineered.',
     'feature_pills' => [
-        ['icon' => 'PDP Icons/Core Support.webp', 'preset' => 'core-support', 'label' => 'Core Support'],
-        ['icon' => 'PDP Icons/Natural Freshness.webp', 'preset' => 'natural-freshness', 'label' => 'Natural Freshness'],
-        ['icon' => 'PDP Icons/Quilted Finish.webp', 'preset' => 'quilted-finish', 'label' => 'Quilted Finish'],
-        ['icon' => 'PDP Icons/Responsive Comfort.webp', 'preset' => 'responsive-comfort', 'label' => 'Responsive Comfort'],
+        ['icon' => 'PDP Icons/Core Support.png', 'preset' => 'core-support', 'label' => 'Core Support'],
+        ['icon' => 'PDP Icons/Natural Freshness.png', 'preset' => 'natural-freshness', 'label' => 'Natural Freshness'],
+        ['icon' => 'PDP Icons/Quilted Finish.png', 'preset' => 'quilted-finish', 'label' => 'Quilted Finish'],
+        ['icon' => 'PDP Icons/Responsive Comfort.png', 'preset' => 'responsive-comfort', 'label' => 'Responsive Comfort'],
     ],
     'comfort' => [
         'labels' => ['Extra Firm', 'Firm', 'Medium', 'Plush', 'Extra Plush'],
@@ -45,11 +45,11 @@ return [
         'verified' => false,
     ],
     'gallery' => [
-        ['src' => 'images/kayler/Frame 1.webp', 'alt' => 'Kayler mattress product image, view 1', 'label' => 'Full mattress view', 'approved' => false],
-        ['src' => 'images/kayler/Frame 2.webp', 'alt' => 'Kayler mattress product image, view 2', 'label' => 'Side profile view', 'approved' => false],
-        ['src' => 'images/kayler/Frame 3.webp', 'alt' => 'Kayler mattress product image, view 3', 'label' => 'Top detail view', 'approved' => false],
-        ['src' => 'images/kayler/Frame 4.webp', 'alt' => 'Kayler mattress product image, view 4', 'label' => 'Additional mattress view', 'approved' => false],
-        ['src' => 'images/kayler/Frame 5.webp', 'alt' => 'Kayler mattress product image, view 5', 'label' => 'Additional mattress detail', 'approved' => false],
+        ['src' => 'images/kayler/Frame 1.png', 'alt' => 'Kayler mattress product image, view 1', 'label' => 'Full mattress view', 'approved' => false],
+        ['src' => 'images/kayler/Frame 2.png', 'alt' => 'Kayler mattress product image, view 2', 'label' => 'Side profile view', 'approved' => false],
+        ['src' => 'images/kayler/Frame 3.png', 'alt' => 'Kayler mattress product image, view 3', 'label' => 'Top detail view', 'approved' => false],
+        ['src' => 'images/kayler/Frame 4.png', 'alt' => 'Kayler mattress product image, view 4', 'label' => 'Additional mattress view', 'approved' => false],
+        ['src' => 'images/kayler/Frame 5.png', 'alt' => 'Kayler mattress product image, view 5', 'label' => 'Additional mattress detail', 'approved' => false],
     ],
     'variant_prices_approved' => false,
     'approved_prices_inr' => [],
@@ -70,7 +70,7 @@ return [
     'construction' => [
         'approved' => false,
         'title' => "What's Inside the Mattress?",
-        'image' => 'images/What inside Mattress.webp',
+        'image' => 'images/What inside Mattress.png',
         'layers' => [
             ['step' => '1.', 'title' => 'Bamboo Charcoal Fabric', 'description' => 'Helps manage moisture and odour while promoting breathable comfort.'],
             ['step' => '2.', 'title' => 'CloudFlex™ HR Soft Foam', 'description' => 'Provides responsive cushioning for a soft, comfortable first feel.'],
@@ -84,7 +84,7 @@ return [
             'name' => 'Bamboo Charcoal',
             'tagline' => 'Naturally fresh, breathable comfort.',
             'video' => 'Videos/Bamboo_charcoal_fabric_product_.mp4',
-            'poster' => 'images/goodnite-technology-fabric-v2.webp',
+            'poster' => 'images/goodnite-technology-fabric-v2.png',
             'has_tm' => false,
         ],
         [

@@ -221,7 +221,7 @@ if ( ! empty( $scf_banners ) && is_array( $scf_banners ) ) {
 			'id'           => ! empty( $b['banner_id'] ) ? $b['banner_id'] : uniqid( 'col-banner-' ),
 			'title'        => ! empty( $b['banner_title'] ) ? $b['banner_title'] : '',
 			'image'        => '',
-			'image_url'    => $img_url ?: goodnite_asset_url( 'images/collection-banner-materials.webp' ),
+			'image_url'    => $img_url ?: goodnite_asset_url( 'images/collection-banner-materials.png' ),
 			'alt'          => ! empty( $b['banner_alt'] ) ? $b['banner_alt'] : '',
 			'after'        => isset( $b['after_desktop'] ) ? (int) $b['after_desktop'] : ( isset( $b['after'] ) ? (int) $b['after'] : 3 ),
 			'after_tablet' => isset( $b['after_tablet'] ) ? (int) $b['after_tablet'] : 2,
