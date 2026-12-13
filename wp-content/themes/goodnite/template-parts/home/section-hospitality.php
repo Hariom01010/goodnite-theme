@@ -22,7 +22,10 @@ $hosp_cta_lbl     = function_exists( 'get_field' ) ? (string) get_field( 'hospit
 $hosp_cta_lbl     = $hosp_cta_lbl ?: 'Explore Hospitality Solutions';
 
 $hosp_cta_url     = function_exists( 'get_field' ) ? (string) get_field( 'hospitality_cta_url', $post_id ) : '';
-$hosp_cta_url     = $hosp_cta_url ?: '/hospitality';
+$default_hosp_url = goodnite_get_page_url_by_template( 'page-templates/template-hospitality.php', '/hospitality' );
+if ( '' === $hosp_cta_url || '/hospitality' === $hosp_cta_url || '/hospitality/' === $hosp_cta_url ) {
+	$hosp_cta_url = $default_hosp_url;
+}
 
 $hosp_client_lbl  = function_exists( 'get_field' ) ? (string) get_field( 'hospitality_clients_label', $post_id ) : '';
 $hosp_client_lbl  = $hosp_client_lbl ?: 'OUR HOSPITALITY CLIENT PORTFOLIO';

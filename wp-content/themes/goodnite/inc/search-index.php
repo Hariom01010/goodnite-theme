@@ -143,6 +143,38 @@ function goodnite_search_index(): array {
 		);
 	}
 
+	// 4. Key Editorial & B2B Pages.
+	$hospitality_url = function_exists( 'goodnite_get_page_url_by_template' )
+		? goodnite_get_page_url_by_template( 'page-templates/template-hospitality.php', '/hospitality' )
+		: goodnite_url( '/hospitality' );
+	$our_story_url   = function_exists( 'goodnite_get_page_url_by_template' )
+		? goodnite_get_page_url_by_template( 'page-templates/template-our-story.php', '/our-story' )
+		: goodnite_url( '/our-story' );
+
+	$index[] = array(
+		'id'          => 'page-hospitality',
+		'type'        => 'page',
+		'title'       => 'Hospitality',
+		'url'         => $hospitality_url,
+		'description' => 'Hospitality mattress solutions, hotel projects, and B2B room essentials',
+		'keywords'    => array( 'hospitality', 'hotel', 'hotels', 'resorts', 'b2b', 'enquiry', 'royal kingdom', 'crown jewel', 'signature et', 'dual comfort', 'posture coil', 'pillows', 'projects' ),
+		'aliases'     => array( 'Hotels', 'Hospitality Solutions' ),
+		'thumbnail'   => goodnite_asset_url( 'images/goodnite-hospitality-desktop.webp' ),
+		'status'      => 'published',
+	);
+
+	$index[] = array(
+		'id'          => 'page-our-story',
+		'type'        => 'page',
+		'title'       => 'Our Story',
+		'url'         => $our_story_url,
+		'description' => 'Since 1989: Goodnite heritage, Malaysian manufacturing, awards, and sleep innovation',
+		'keywords'    => array( 'our story', 'about', 'heritage', 'legacy', '1989', 'malaysia', 'awards', 'milestones', 'manufacturing', 'factory', 'india' ),
+		'aliases'     => array( 'About Us', 'Heritage', 'Brand Story' ),
+		'thumbnail'   => goodnite_asset_url( 'images/story-hero-human.png' ),
+		'status'      => 'published',
+	);
+
 	return $index;
 }
 

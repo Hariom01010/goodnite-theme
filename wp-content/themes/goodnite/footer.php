@@ -26,9 +26,9 @@ $footer_groups = array(
 		'title'    => __( 'Discover', 'goodnite' ),
 		'location' => 'footer_discover',
 		'fallback' => array(
-			'Our Story'        => '/our-story',
-			'Sleep Technology' => '/sleep-technology',
-			'Hospitality'      => '/hospitality',
+			'Our Story'        => goodnite_get_page_url_by_template( 'page-templates/template-our-story.php', '/our-story' ),
+			'Sleep Technology' => '/#technology-heading',
+			'Hospitality'      => goodnite_get_page_url_by_template( 'page-templates/template-hospitality.php', '/hospitality' ),
 		),
 	),
 	array(

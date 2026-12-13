@@ -22,7 +22,13 @@ $legacy_cta_label = function_exists( 'get_field' ) ? (string) get_field( 'legacy
 $legacy_cta_label = $legacy_cta_label ?: goodnite_mod( 'goodnite_legacy_cta_label', 'Discover Our Story' );
 
 $legacy_cta_url   = function_exists( 'get_field' ) ? (string) get_field( 'legacy_cta_url', $post_id ) : '';
-$legacy_cta_url   = $legacy_cta_url ?: goodnite_mod( 'goodnite_legacy_cta_url', '/our-story' );
+$default_story_url = goodnite_get_page_url_by_template( 'page-templates/template-our-story.php', '/our-story' );
+$customizer_url    = (string) goodnite_mod( 'goodnite_legacy_cta_url', '/our-story' );
+if ( '' === $legacy_cta_url ) {
+	$legacy_cta_url = ( '/our-story' === $customizer_url || '/our-story/' === $customizer_url ) ? $default_story_url : $customizer_url;
+} elseif ( '/our-story' === $legacy_cta_url || '/our-story/' === $legacy_cta_url ) {
+	$legacy_cta_url = $default_story_url;
+}
 
 $scf_img          = function_exists( 'get_field' ) ? get_field( 'legacy_image', $post_id ) : null;
 $scf_img_url      = goodnite_resolve_image_url( $scf_img );

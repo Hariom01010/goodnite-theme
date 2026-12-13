@@ -343,6 +343,7 @@
           product: 'Products',
           collection: 'Collections',
           technology: 'Technologies',
+          page: 'Pages',
         };
 
         Object.keys(groups).forEach((type) => {

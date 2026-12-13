@@ -112,22 +112,99 @@ function goodnite_is_collection_page(): bool {
 }
 
 /**
- * Template loader filter to route collection requests to page-collection.php.
+ * Extract the normalized request path relative to home_url().
+ *
+ * @return string
+ */
+function goodnite_get_request_path(): string {
+	$uri_path  = trim( (string) ( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ?: '' ), '/' );
+	$home_path = trim( (string) ( parse_url( home_url(), PHP_URL_PATH ) ?: '' ), '/' );
+
+	if ( '' !== $home_path && 0 === strpos( $uri_path, $home_path ) ) {
+		$uri_path = trim( substr( $uri_path, strlen( $home_path ) ), '/' );
+	}
+
+	return $uri_path;
+}
+
+/**
+ * Determine whether the current request is for the Hospitality page.
+ *
+ * @return bool
+ */
+function goodnite_is_hospitality_page(): bool {
+	if ( is_page_template( array( 'page-templates/template-hospitality.php', 'page-hospitality.php' ) ) ) {
+		return true;
+	}
+
+	if ( is_page( 'hospitality' ) ) {
+		return true;
+	}
+
+	return (bool) preg_match( '#^hospitality/?$#i', goodnite_get_request_path() );
+}
+
+/**
+ * Determine whether the current request is for the Our Story page.
+ *
+ * @return bool
+ */
+function goodnite_is_our_story_page(): bool {
+	if ( is_page_template( array( 'page-templates/template-our-story.php', 'page-our-story.php' ) ) ) {
+		return true;
+	}
+
+	if ( is_page( 'our-story' ) ) {
+		return true;
+	}
+
+	return (bool) preg_match( '#^our-story/?$#i', goodnite_get_request_path() );
+}
+
+/**
+ * Template loader filter to route collection, finder, hospitality, and our story requests.
  *
  * @param string $template Matched template file.
  * @return string
  */
 function goodnite_collection_template_include( string $template ): string {
-	$uri_path  = trim( (string) ( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ?: '' ), '/' );
-	$home_path = trim( (string) ( parse_url( home_url(), PHP_URL_PATH ) ?: '' ), '/' );
-	if ( '' !== $home_path && 0 === strpos( $uri_path, $home_path ) ) {
-		$uri_path = trim( substr( $uri_path, strlen( $home_path ) ), '/' );
-	}
+	global $wp_query;
+
+	$uri_path = goodnite_get_request_path();
 
 	if ( preg_match( '#^find-your-mattress/?$#i', $uri_path ) ) {
 		$finder_template = locate_template( array( 'page-find-your-mattress.php' ) );
 		if ( $finder_template ) {
+			if ( is_404() && isset( $wp_query ) ) {
+				status_header( 200 );
+				$wp_query->is_404  = false;
+				$wp_query->is_page = true;
+			}
 			return $finder_template;
+		}
+	}
+
+	if ( goodnite_is_hospitality_page() ) {
+		$hosp_template = locate_template( array( 'page-templates/template-hospitality.php', 'page-hospitality.php' ) );
+		if ( $hosp_template ) {
+			if ( is_404() && isset( $wp_query ) ) {
+				status_header( 200 );
+				$wp_query->is_404  = false;
+				$wp_query->is_page = true;
+			}
+			return $hosp_template;
+		}
+	}
+
+	if ( goodnite_is_our_story_page() ) {
+		$story_template = locate_template( array( 'page-templates/template-our-story.php', 'page-our-story.php' ) );
+		if ( $story_template ) {
+			if ( is_404() && isset( $wp_query ) ) {
+				status_header( 200 );
+				$wp_query->is_404  = false;
+				$wp_query->is_page = true;
+			}
+			return $story_template;
 		}
 	}
 
@@ -143,13 +220,34 @@ function goodnite_collection_template_include( string $template ): string {
 add_filter( 'template_include', 'goodnite_collection_template_include', 99 );
 
 /**
- * Set document title for collection pages.
+ * Add page-specific body classes for Hospitality and Our Story templates.
+ *
+ * @param array $classes Existing body classes.
+ * @return array
+ */
+function goodnite_inner_page_body_classes( array $classes ): array {
+	if ( goodnite_is_our_story_page() ) {
+		$classes[] = 'goodnite-story';
+	} elseif ( goodnite_is_hospitality_page() ) {
+		$classes[] = 'goodnite-hospitality';
+	}
+
+	return $classes;
+}
+add_filter( 'body_class', 'goodnite_inner_page_body_classes' );
+
+/**
+ * Set document title for collection, hospitality, and our story pages.
  *
  * @param array $title Parts of the document title.
  * @return array
  */
 function goodnite_collection_document_title_parts( array $title ): array {
-	if ( goodnite_is_collection_page() ) {
+	if ( goodnite_is_hospitality_page() && ! is_page() ) {
+		$title['title'] = __( 'Hospitality', 'goodnite' );
+	} elseif ( goodnite_is_our_story_page() && ! is_page() ) {
+		$title['title'] = __( 'Our Story', 'goodnite' );
+	} elseif ( goodnite_is_collection_page() ) {
 		$slug        = goodnite_get_current_collection_slug();
 		$collections = function_exists( 'goodnite_get_collections' ) ? goodnite_get_collections() : array();
 		if ( isset( $collections[ $slug ]['title'] ) ) {

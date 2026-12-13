@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $query   = trim( (string) ( $_GET['q'] ?? get_search_query() ) );
 $type    = (string) ( $_GET['type'] ?? 'all' );
-$allowed = array( 'all', 'product', 'collection', 'technology', 'article' );
+$allowed = array( 'all', 'product', 'collection', 'technology', 'page', 'article' );
 if ( ! in_array( $type, $allowed, true ) ) {
 	$type = 'all';
 }
@@ -52,6 +52,7 @@ get_header();
 				'product'    => __( 'Products', 'goodnite' ),
 				'collection' => __( 'Collections', 'goodnite' ),
 				'technology' => __( 'Technologies', 'goodnite' ),
+				'page'       => __( 'Pages', 'goodnite' ),
 				'article'    => __( 'Articles', 'goodnite' ),
 			);
 			foreach ( $filter_categories as $key => $label ) :

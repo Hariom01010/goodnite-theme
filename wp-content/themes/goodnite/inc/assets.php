@@ -39,14 +39,17 @@ function goodnite_enqueue_assets(): void {
 	);
 	wp_script_add_data( 'goodnite-theme', 'strategy', 'defer' );
 
-	// 2. Homepage Stylesheet (Consolidated production-grade styles for all 9 sections).
+	$is_hospitality = function_exists( 'goodnite_is_hospitality_page' ) && goodnite_is_hospitality_page();
+	$is_our_story   = function_exists( 'goodnite_is_our_story_page' ) && goodnite_is_our_story_page();
+
+	// 2. Homepage & Inner Shared Stylesheet (Consolidated production-grade styles for hero, splits, and grids).
 	$is_home_screen = is_front_page()
 		|| is_home()
 		|| is_page_template( 'page-templates/template-home.php' )
 		|| is_page_template( 'page-find-your-mattress.php' )
 		|| is_page( array( 'home', 'homepage', 'find-your-mattress', 'stores' ) );
 
-	if ( $is_home_screen ) {
+	if ( $is_home_screen || $is_hospitality || $is_our_story ) {
 		$home_css = get_template_directory() . '/assets/css/home.css';
 		if ( file_exists( $home_css ) ) {
 			wp_enqueue_style(
@@ -56,7 +59,9 @@ function goodnite_enqueue_assets(): void {
 				(string) filemtime( $home_css )
 			);
 		}
+	}
 
+	if ( $is_home_screen ) {
 		$home_js = get_template_directory() . '/assets/js/home.js';
 		if ( file_exists( $home_js ) ) {
 			wp_enqueue_script(
@@ -206,6 +211,75 @@ function goodnite_enqueue_assets(): void {
 				array(
 					'ajax_url' => admin_url( 'admin-ajax.php' ),
 					'nonce'    => wp_create_nonce( 'goodnite_contact_action' ),
+				)
+			);
+		}
+	}
+
+	// 7. Hospitality Page.
+	if ( $is_hospitality ) {
+		$hosp_css = get_template_directory() . '/assets/css/hospitality.css';
+		$hosp_js  = get_template_directory() . '/assets/js/hospitality.js';
+
+		if ( file_exists( $hosp_css ) ) {
+			wp_enqueue_style(
+				'goodnite-hospitality',
+				get_template_directory_uri() . '/assets/css/hospitality.css',
+				array( 'goodnite-theme', 'goodnite-home' ),
+				(string) filemtime( $hosp_css )
+			);
+		}
+
+		if ( file_exists( $hosp_js ) ) {
+			wp_enqueue_script(
+				'goodnite-hospitality',
+				get_template_directory_uri() . '/assets/js/hospitality.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $hosp_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-hospitality', 'strategy', 'defer' );
+
+			wp_localize_script(
+				'goodnite-hospitality',
+				'goodnite_hospitality_params',
+				array(
+					'ajax_url' => admin_url( 'admin-ajax.php' ),
+					'nonce'    => wp_create_nonce( 'goodnite_hospitality_enquiry_action' ),
+				)
+			);
+		}
+	}
+
+	// 8. Our Story Page.
+	if ( $is_our_story ) {
+		$story_css = get_template_directory() . '/assets/css/our-story.css';
+		$story_js  = get_template_directory() . '/assets/js/our-story.js';
+
+		if ( file_exists( $story_css ) ) {
+			wp_enqueue_style(
+				'goodnite-our-story',
+				get_template_directory_uri() . '/assets/css/our-story.css',
+				array( 'goodnite-theme', 'goodnite-home' ),
+				(string) filemtime( $story_css )
+			);
+		}
+
+		if ( file_exists( $story_js ) ) {
+			wp_enqueue_script(
+				'goodnite-our-story',
+				get_template_directory_uri() . '/assets/js/our-story.js',
+				array( 'goodnite-theme' ),
+				(string) filemtime( $story_js ),
+				true
+			);
+			wp_script_add_data( 'goodnite-our-story', 'strategy', 'defer' );
+
+			wp_localize_script(
+				'goodnite-our-story',
+				'goodnite_our_story_params',
+				array(
+					'award_placeholder_url' => goodnite_asset_url( 'images/icons/award-trophy.png' ),
 				)
 			);
 		}

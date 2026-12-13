@@ -52,8 +52,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			} else {
 				goodnite_fallback_menu(
 					array(
-						'Our Story'   => '/our-story',
-						'Hospitality' => '/hospitality',
+						'Our Story'   => goodnite_get_page_url_by_template( 'page-templates/template-our-story.php', '/our-story' ),
+						'Hospitality' => goodnite_get_page_url_by_template( 'page-templates/template-hospitality.php', '/hospitality' ),
 					),
 					'mobile-primary-menu'
 				);

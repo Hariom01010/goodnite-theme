@@ -1,0 +1,652 @@
+{
+    "key": "group_goodnite_hospitality_page",
+    "title": "Hospitality Page Settings",
+    "fields": [
+        {
+            "key": "field_hosp_tab_hero",
+            "label": "Hero Section",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_hero_title",
+            "label": "Hero Title",
+            "name": "hosp_hero_title",
+            "type": "text",
+            "default_value": "Exceptional Sleep for Exceptional Stays"
+        },
+        {
+            "key": "field_hosp_hero_description",
+            "label": "Hero Description",
+            "name": "hosp_hero_description",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "For hotels, resorts and hospitality destinations, Goodnite brings decades of international mattress expertise to every guest room."
+        },
+        {
+            "key": "field_hosp_hero_desktop_image",
+            "label": "Hero Desktop Image",
+            "name": "hosp_hero_desktop_image",
+            "type": "image",
+            "instructions": "Recommended 1672x941 WebP. Defaults to theme hospitality desktop hero.",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_hosp_hero_mobile_image",
+            "label": "Hero Mobile Image",
+            "name": "hosp_hero_mobile_image",
+            "type": "image",
+            "instructions": "Recommended mobile portrait crop. Defaults to theme hospitality mobile hero.",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_hosp_hero_image_alt",
+            "label": "Hero Image Alt Text",
+            "name": "hosp_hero_image_alt",
+            "type": "text",
+            "default_value": "A luxury hotel suite at dusk with a Goodnite bed dressed in white linen and a view over the city"
+        },
+        {
+            "key": "field_hosp_hero_primary_label",
+            "label": "Primary CTA Label",
+            "name": "hosp_hero_primary_label",
+            "type": "text",
+            "default_value": "Explore our Range"
+        },
+        {
+            "key": "field_hosp_hero_primary_url",
+            "label": "Primary CTA URL",
+            "name": "hosp_hero_primary_url",
+            "type": "text",
+            "default_value": "#range"
+        },
+        {
+            "key": "field_hosp_hero_secondary_label",
+            "label": "Secondary CTA Label",
+            "name": "hosp_hero_secondary_label",
+            "type": "text",
+            "default_value": "Enquire now"
+        },
+        {
+            "key": "field_hosp_hero_secondary_url",
+            "label": "Secondary CTA URL",
+            "name": "hosp_hero_secondary_url",
+            "type": "text",
+            "default_value": "#enquiry"
+        },
+        {
+            "key": "field_hosp_tab_clients",
+            "label": "Client Portfolio",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_clients_heading",
+            "label": "Clients Section Heading",
+            "name": "hosp_clients_heading",
+            "type": "text",
+            "default_value": "The Hotels and Resorts That Sleep on Goodnite"
+        },
+        {
+            "key": "field_hosp_client_logos",
+            "label": "Client Logos",
+            "name": "hosp_client_logos",
+            "type": "repeater",
+            "instructions": "Leave empty to display the default 20 hospitality partner logos.",
+            "layout": "table",
+            "button_label": "Add Client Logo",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_client_logo_img",
+                    "label": "Logo Image",
+                    "name": "logo",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                },
+                {
+                    "key": "field_hosp_client_logo_name",
+                    "label": "Client Name",
+                    "name": "name",
+                    "type": "text",
+                    "placeholder": "Marriott Putrajaya"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_scale",
+            "label": "Scale & Stats",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_scale_heading",
+            "label": "Scale Heading",
+            "name": "hosp_scale_heading",
+            "type": "text",
+            "default_value": "Scale You Can Plan a Project Around"
+        },
+        {
+            "key": "field_hosp_scale_body",
+            "label": "Scale Description",
+            "name": "hosp_scale_body",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Built for scale: decades of sleep expertise, backed by integrated facilities that keep quality consistent from the first room to the last."
+        },
+        {
+            "key": "field_hosp_scale_image",
+            "label": "Scale Section Image",
+            "name": "hosp_scale_image",
+            "type": "image",
+            "instructions": "Recommended 1152x1440. Defaults to Goodnite factory production image.",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_hosp_scale_image_alt",
+            "label": "Scale Image Alt Text",
+            "name": "hosp_scale_image_alt",
+            "type": "text",
+            "default_value": "Mattress manufacturing team working on a production line in a modern factory"
+        },
+        {
+            "key": "field_hosp_scale_stats",
+            "label": "Scale Metrics",
+            "name": "hosp_scale_stats",
+            "type": "repeater",
+            "instructions": "Leave empty to display default 4 scale metrics.",
+            "layout": "table",
+            "button_label": "Add Metric",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_scale_stat_val",
+                    "label": "Value",
+                    "name": "value",
+                    "type": "text",
+                    "placeholder": "37 Years"
+                },
+                {
+                    "key": "field_hosp_scale_stat_lbl",
+                    "label": "Label",
+                    "name": "label",
+                    "type": "text",
+                    "placeholder": "Sleep expertise"
+                },
+                {
+                    "key": "field_hosp_scale_stat_static",
+                    "label": "Disable Count-Up",
+                    "name": "is_static",
+                    "type": "true_false",
+                    "default_value": 0
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_solutions",
+            "label": "Property Solutions",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_solutions_heading",
+            "label": "Solutions Heading",
+            "name": "hosp_solutions_heading",
+            "type": "text",
+            "default_value": "Comfort, Matched to the Kind of Stay You Offer"
+        },
+        {
+            "key": "field_hosp_solutions_description",
+            "label": "Solutions Description",
+            "name": "hosp_solutions_description",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Every property sleeps differently. We help you choose from the Goodnite range for the guest experience you want to create."
+        },
+        {
+            "key": "field_hosp_solutions_cards",
+            "label": "Property Solution Cards",
+            "name": "hosp_solutions_cards",
+            "type": "repeater",
+            "instructions": "Leave empty for default 3 property types (Hotels & Guest Rooms, Resorts & Villas, Residences & Institutions).",
+            "layout": "block",
+            "button_label": "Add Solution Card",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_sol_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_sol_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_hosp_sol_img",
+                    "label": "Image",
+                    "name": "image",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "medium"
+                },
+                {
+                    "key": "field_hosp_sol_alt",
+                    "label": "Image Alt Text",
+                    "name": "alt",
+                    "type": "text"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_range",
+            "label": "Mattress Range",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_range_heading",
+            "label": "Range Heading",
+            "name": "hosp_range_heading",
+            "type": "text",
+            "default_value": "Made for Hospitality"
+        },
+        {
+            "key": "field_hosp_range_description",
+            "label": "Range Description",
+            "name": "hosp_range_description",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Explore mattresses developed for the demands of guest rooms, from dependable everyday comfort to more layered luxury."
+        },
+        {
+            "key": "field_hosp_range_items",
+            "label": "Hospitality Mattresses",
+            "name": "hosp_range_items",
+            "type": "repeater",
+            "instructions": "Leave empty for default 5 hospitality mattresses (Royal Kingdom, Crown Jewel, Signature ET, Dual Comfort, Posture Coil).",
+            "layout": "block",
+            "button_label": "Add Mattress",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_rng_title",
+                    "label": "Mattress Name",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_rng_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_hosp_rng_img",
+                    "label": "Image",
+                    "name": "image",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "medium"
+                },
+                {
+                    "key": "field_hosp_rng_alt",
+                    "label": "Image Alt Text",
+                    "name": "alt",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_rng_url",
+                    "label": "Destination URL",
+                    "name": "url",
+                    "type": "text",
+                    "placeholder": "/mattresses/royal-kingdom"
+                },
+                {
+                    "key": "field_hosp_rng_cta",
+                    "label": "Link Label",
+                    "name": "cta_label",
+                    "type": "text",
+                    "default_value": "Learn more"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_patents",
+            "label": "Patented Technology",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_patents_heading",
+            "label": "Patents Heading",
+            "name": "hosp_patents_heading",
+            "type": "text",
+            "default_value": "Patented Technology"
+        },
+        {
+            "key": "field_hosp_patents_description",
+            "label": "Patents Description",
+            "name": "hosp_patents_description",
+            "type": "textarea",
+            "rows": 2,
+            "default_value": "Years of research and development, engineered for superior comfort and durability."
+        },
+        {
+            "key": "field_hosp_patents_items",
+            "label": "Patented Technologies",
+            "name": "hosp_patents_items",
+            "type": "repeater",
+            "instructions": "Leave empty for default 6 patented technologies.",
+            "layout": "block",
+            "button_label": "Add Technology",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_pat_kicker",
+                    "label": "Kicker",
+                    "name": "kicker",
+                    "type": "text",
+                    "placeholder": "Advanced support system"
+                },
+                {
+                    "key": "field_hosp_pat_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text",
+                    "placeholder": "Posture Pro™"
+                },
+                {
+                    "key": "field_hosp_pat_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_hosp_pat_icon",
+                    "label": "Icon",
+                    "name": "icon",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tested_heading",
+            "label": "Testing Banner Heading",
+            "name": "hosp_tested_heading",
+            "type": "text",
+            "default_value": "Tested for Long-Term Performance"
+        },
+        {
+            "key": "field_hosp_tested_description",
+            "label": "Testing Banner Description",
+            "name": "hosp_tested_description",
+            "type": "textarea",
+            "rows": 2,
+            "default_value": "How we check our mattresses and components for long-term performance."
+        },
+        {
+            "key": "field_hosp_tested_items",
+            "label": "Testing Methods",
+            "name": "hosp_tested_items",
+            "type": "repeater",
+            "instructions": "Leave empty for default 3 testing methods (Rolling, Compression, Edge durability).",
+            "layout": "table",
+            "button_label": "Add Test",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_tst_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_tst_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_accessories",
+            "label": "Room Essentials",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_accessories_heading",
+            "label": "Essentials Heading",
+            "name": "hosp_accessories_heading",
+            "type": "text",
+            "default_value": "Beyond the Mattress"
+        },
+        {
+            "key": "field_hosp_accessories_description",
+            "label": "Essentials Description",
+            "name": "hosp_accessories_description",
+            "type": "textarea",
+            "rows": 2,
+            "default_value": "Complete the room with sleep essentials and practical furnishings from the Goodnite hospitality catalogue."
+        },
+        {
+            "key": "field_hosp_accessories_cta_label",
+            "label": "Essentials CTA Label",
+            "name": "hosp_accessories_cta_label",
+            "type": "text",
+            "default_value": "Discuss a complete room package"
+        },
+        {
+            "key": "field_hosp_accessories_cta_url",
+            "label": "Essentials CTA URL",
+            "name": "hosp_accessories_cta_url",
+            "type": "text",
+            "default_value": "#enquiry"
+        },
+        {
+            "key": "field_hosp_accessories_cards",
+            "label": "Room Essential Cards",
+            "name": "hosp_accessories_cards",
+            "type": "repeater",
+            "instructions": "Leave empty for default 3 room essential categories.",
+            "layout": "block",
+            "button_label": "Add Essential Card",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_acc_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_acc_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_hosp_acc_img",
+                    "label": "Image",
+                    "name": "image",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "medium"
+                },
+                {
+                    "key": "field_hosp_acc_alt",
+                    "label": "Image Alt Text",
+                    "name": "alt",
+                    "type": "text"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_process",
+            "label": "Process & FAQs",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_process_heading",
+            "label": "Process Heading",
+            "name": "hosp_process_heading",
+            "type": "text",
+            "default_value": "From First Conversation to Finished Rooms"
+        },
+        {
+            "key": "field_hosp_process_steps",
+            "label": "Process Steps",
+            "name": "hosp_process_steps",
+            "type": "repeater",
+            "instructions": "Leave empty for default 4 process steps.",
+            "layout": "block",
+            "button_label": "Add Step",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_proc_title",
+                    "label": "Step Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_proc_desc",
+                    "label": "Step Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_hosp_proc_icon",
+                    "label": "Step Icon",
+                    "name": "icon",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_faq_heading",
+            "label": "FAQ Heading",
+            "name": "hosp_faq_heading",
+            "type": "text",
+            "default_value": "Questions About Getting Started"
+        },
+        {
+            "key": "field_hosp_faqs",
+            "label": "Hospitality FAQs",
+            "name": "hosp_faqs",
+            "type": "repeater",
+            "instructions": "Leave empty for default 7 hospitality FAQs.",
+            "layout": "row",
+            "button_label": "Add FAQ",
+            "sub_fields": [
+                {
+                    "key": "field_hosp_faq_q",
+                    "label": "Question",
+                    "name": "question",
+                    "type": "text"
+                },
+                {
+                    "key": "field_hosp_faq_a",
+                    "label": "Answer",
+                    "name": "answer",
+                    "type": "textarea",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "key": "field_hosp_tab_enquiry",
+            "label": "Project Enquiry",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_hosp_enquiry_heading",
+            "label": "Enquiry Heading",
+            "name": "hosp_enquiry_heading",
+            "type": "text",
+            "default_value": "Tell Us About Your Project"
+        },
+        {
+            "key": "field_hosp_enquiry_description",
+            "label": "Enquiry Intro Copy",
+            "name": "hosp_enquiry_description",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Share the basics and our hospitality team will get in touch to understand your needs. No procurement detail needed at this stage."
+        },
+        {
+            "key": "field_hosp_enquiry_image",
+            "label": "Enquiry Visual Image",
+            "name": "hosp_enquiry_image",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_hosp_enquiry_image_alt",
+            "label": "Enquiry Image Alt Text",
+            "name": "hosp_enquiry_image_alt",
+            "type": "text",
+            "default_value": "Mattress fabric swatches, a cutaway foam sample and a notebook on a marble table beside a hotel window"
+        },
+        {
+            "key": "field_hosp_enquiry_recipient_email",
+            "label": "Recipient Email",
+            "name": "hosp_enquiry_recipient_email",
+            "type": "email",
+            "instructions": "Hospitality enquiry notifications will be sent here. Defaults to Contact Recipient Email or Site Admin Email."
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "page-templates/template-hospitality.php"
+            }
+        ],
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "page-hospitality.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true
+}

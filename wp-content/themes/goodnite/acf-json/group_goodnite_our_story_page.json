@@ -1,0 +1,477 @@
+{
+    "key": "group_goodnite_our_story_page",
+    "title": "Our Story Page Settings",
+    "fields": [
+        {
+            "key": "field_story_tab_hero",
+            "label": "Hero Section",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_hero_title",
+            "label": "Hero Title",
+            "name": "story_hero_title",
+            "type": "text",
+            "default_value": "A Legacy of Better Sleep"
+        },
+        {
+            "key": "field_story_hero_description",
+            "label": "Hero Description",
+            "name": "story_hero_description",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Goodnite began making mattresses in Malaysia in 1989. Today, we bring decades of sleep expertise to homes and hotels in India."
+        },
+        {
+            "key": "field_story_hero_image",
+            "label": "Hero Image",
+            "name": "story_hero_image",
+            "type": "image",
+            "instructions": "Recommended 1672x941. Defaults to theme Our Story hero.",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_story_hero_image_alt",
+            "label": "Hero Image Alt Text",
+            "name": "story_hero_image_alt",
+            "type": "text",
+            "default_value": "A person sleeping peacefully in a warm, sunlit bedroom with cream linen bedding"
+        },
+        {
+            "key": "field_story_hero_cta_label",
+            "label": "Hero CTA Label",
+            "name": "story_hero_cta_label",
+            "type": "text",
+            "default_value": "Explore Our Story"
+        },
+        {
+            "key": "field_story_hero_cta_url",
+            "label": "Hero CTA URL",
+            "name": "story_hero_cta_url",
+            "type": "text",
+            "default_value": "#our-beginnings"
+        },
+        {
+            "key": "field_story_tab_beginnings",
+            "label": "Our Beginnings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_beginning_heading",
+            "label": "Beginnings Heading",
+            "name": "story_beginning_heading",
+            "type": "text",
+            "default_value": "From Malaysia to India"
+        },
+        {
+            "key": "field_story_beginning_body",
+            "label": "Beginnings Copy",
+            "name": "story_beginning_body",
+            "type": "textarea",
+            "rows": 5,
+            "default_value": "Goodnite started by making mattresses for Malaysian homes and commercial projects. As demand grew, we opened dedicated facilities for bedframes, foam and latex so we could develop more of the materials that shape how a mattress feels.\n\nThat experience now informs the Goodnite range in India, from mattresses for the home to bedding for hospitality projects."
+        },
+        {
+            "key": "field_story_beginning_image",
+            "label": "Beginnings Image",
+            "name": "story_beginning_image",
+            "type": "image",
+            "instructions": "Recommended 1122x1402. Defaults to theme story-legacy.webp.",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_story_beginning_image_alt",
+            "label": "Beginnings Image Alt Text",
+            "name": "story_beginning_image_alt",
+            "type": "text",
+            "default_value": "Cream bedding overlooking a city skyline at sunrise"
+        },
+        {
+            "key": "field_story_beginning_stats",
+            "label": "Beginnings Metrics",
+            "name": "story_beginning_stats",
+            "type": "repeater",
+            "instructions": "Leave empty for default 2 metrics (1989 Founded in Malaysia, 15 Export markets).",
+            "layout": "table",
+            "button_label": "Add Metric",
+            "sub_fields": [
+                {
+                    "key": "field_story_beg_stat_val",
+                    "label": "Value",
+                    "name": "value",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_beg_stat_lbl",
+                    "label": "Label",
+                    "name": "label",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_beg_stat_static",
+                    "label": "Static Number (No Count-Up)",
+                    "name": "is_static",
+                    "type": "true_false",
+                    "default_value": 0
+                }
+            ]
+        },
+        {
+            "key": "field_story_tab_awards",
+            "label": "Awards & Recognition",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_awards_heading",
+            "label": "Awards Heading",
+            "name": "story_awards_heading",
+            "type": "text",
+            "default_value": "Awards and Recognition"
+        },
+        {
+            "key": "field_story_awards_items",
+            "label": "Awards List",
+            "name": "story_awards_items",
+            "type": "repeater",
+            "instructions": "Leave empty to display the default 16 chronological awards (2003–2023).",
+            "layout": "block",
+            "button_label": "Add Award",
+            "sub_fields": [
+                {
+                    "key": "field_story_award_year",
+                    "label": "Year / Span",
+                    "name": "year",
+                    "type": "text",
+                    "placeholder": "2023"
+                },
+                {
+                    "key": "field_story_award_title",
+                    "label": "Award Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_award_desc",
+                    "label": "Description (Optional)",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_story_award_img",
+                    "label": "Award Artwork",
+                    "name": "image",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                },
+                {
+                    "key": "field_story_award_alt",
+                    "label": "Artwork Alt Text",
+                    "name": "alt",
+                    "type": "text"
+                }
+            ]
+        },
+        {
+            "key": "field_story_tab_milestones",
+            "label": "Through the Years",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_milestones_heading",
+            "label": "Milestones Heading",
+            "name": "story_milestones_heading",
+            "type": "text",
+            "default_value": "Goodnite Through the Years"
+        },
+        {
+            "key": "field_story_milestones",
+            "label": "Timeline Milestones",
+            "name": "story_milestones",
+            "type": "repeater",
+            "instructions": "Leave empty to display the default 15 milestones (1989–2024).",
+            "layout": "block",
+            "button_label": "Add Milestone",
+            "sub_fields": [
+                {
+                    "key": "field_story_ms_year",
+                    "label": "Year",
+                    "name": "year",
+                    "type": "text",
+                    "placeholder": "1989"
+                },
+                {
+                    "key": "field_story_ms_title",
+                    "label": "Milestone Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_ms_details",
+                    "label": "Bullet Details (One Per Line, Optional)",
+                    "name": "details",
+                    "type": "textarea",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "key": "field_story_tab_manufacturing",
+            "label": "Manufacturing",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_manufacturing_heading",
+            "label": "Manufacturing Heading",
+            "name": "story_manufacturing_heading",
+            "type": "text",
+            "default_value": "How Goodnite Makes a Mattress"
+        },
+        {
+            "key": "field_story_manufacturing_video_url",
+            "label": "YouTube Embed URL",
+            "name": "story_manufacturing_video_url",
+            "type": "url",
+            "default_value": "https://www.youtube.com/embed/dRoaRcWhbZ8?autoplay=1&mute=1&playsinline=1&enablejsapi=1"
+        },
+        {
+            "key": "field_story_manufacturing_video_title",
+            "label": "Video Accessible Title",
+            "name": "story_manufacturing_video_title",
+            "type": "text",
+            "default_value": "How Goodnite Makes a Mattress on YouTube"
+        },
+        {
+            "key": "field_story_process_steps",
+            "label": "Manufacturing Steps",
+            "name": "story_process_steps",
+            "type": "repeater",
+            "instructions": "Leave empty for default 3 steps (Comfort layers, Spring support, Assembly and finishing).",
+            "layout": "block",
+            "button_label": "Add Process Step",
+            "sub_fields": [
+                {
+                    "key": "field_story_proc_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_proc_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_story_proc_icon",
+                    "label": "Icon",
+                    "name": "icon",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                }
+            ]
+        },
+        {
+            "key": "field_story_facilities",
+            "label": "Manufacturing Facilities Stats",
+            "name": "story_facilities",
+            "type": "repeater",
+            "instructions": "Leave empty for default 4 Malaysian facility metrics.",
+            "layout": "block",
+            "button_label": "Add Facility",
+            "sub_fields": [
+                {
+                    "key": "field_story_fac_val",
+                    "label": "Metric Value",
+                    "name": "value",
+                    "type": "text",
+                    "placeholder": "217,800"
+                },
+                {
+                    "key": "field_story_fac_lbl",
+                    "label": "Description",
+                    "name": "label",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_story_fac_icon",
+                    "label": "Icon",
+                    "name": "icon",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                }
+            ]
+        },
+        {
+            "key": "field_story_tab_tech",
+            "label": "Technologies",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_tech_heading",
+            "label": "Technologies Heading",
+            "name": "story_tech_heading",
+            "type": "text",
+            "default_value": "The Technology Behind the Feel"
+        },
+        {
+            "key": "field_story_tech_description",
+            "label": "Technologies Description",
+            "name": "story_tech_description",
+            "type": "textarea",
+            "rows": 2,
+            "default_value": "Spring systems shape support, comfort layers shape cushioning and fabrics influence how the sleep surface feels."
+        },
+        {
+            "key": "field_story_tech_items",
+            "label": "Technologies List",
+            "name": "story_tech_items",
+            "type": "repeater",
+            "instructions": "Leave empty for default 6 sleep technologies (DPC®, Dual Layer, StatFree®, IceSleep™, DuoCare™, RF-Tec™).",
+            "layout": "block",
+            "button_label": "Add Technology",
+            "sub_fields": [
+                {
+                    "key": "field_story_tech_kicker",
+                    "label": "Kicker",
+                    "name": "kicker",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_tech_title",
+                    "label": "Title",
+                    "name": "title",
+                    "type": "text"
+                },
+                {
+                    "key": "field_story_tech_desc",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "rows": 2
+                },
+                {
+                    "key": "field_story_tech_icon",
+                    "label": "Icon",
+                    "name": "icon",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail"
+                }
+            ]
+        },
+        {
+            "key": "field_story_tab_india",
+            "label": "Goodnite India CTA",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_story_india_heading",
+            "label": "India Section Heading",
+            "name": "story_india_heading",
+            "type": "text",
+            "default_value": "A Global Legacy, Made for Indian Sleepers"
+        },
+        {
+            "key": "field_story_india_body",
+            "label": "India Section Body",
+            "name": "story_india_body",
+            "type": "textarea",
+            "rows": 3,
+            "default_value": "Some sleepers want firmer support. Others prefer softer cushioning or a cooler-feeling surface. Goodnite India offers a range of mattress feels so families can choose what works for them."
+        },
+        {
+            "key": "field_story_india_image",
+            "label": "India Section Image",
+            "name": "story_india_image",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium"
+        },
+        {
+            "key": "field_story_india_image_alt",
+            "label": "India Image Alt Text",
+            "name": "story_india_image_alt",
+            "type": "text",
+            "default_value": "An Indian family sharing a warm bedtime moment together in a comfortable bedroom"
+        },
+        {
+            "key": "field_story_india_primary_label",
+            "label": "Primary CTA Label",
+            "name": "story_india_primary_label",
+            "type": "text",
+            "default_value": "Shop Mattresses"
+        },
+        {
+            "key": "field_story_india_primary_url",
+            "label": "Primary CTA URL",
+            "name": "story_india_primary_url",
+            "type": "text",
+            "default_value": "/mattresses"
+        },
+        {
+            "key": "field_story_india_secondary_label",
+            "label": "Secondary CTA Label",
+            "name": "story_india_secondary_label",
+            "type": "text",
+            "default_value": "Enquire for Hospitality"
+        },
+        {
+            "key": "field_story_india_secondary_url",
+            "label": "Secondary CTA URL",
+            "name": "story_india_secondary_url",
+            "type": "text",
+            "default_value": "/hospitality#enquiry"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "page-templates/template-our-story.php"
+            }
+        ],
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "page-our-story.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true
+}

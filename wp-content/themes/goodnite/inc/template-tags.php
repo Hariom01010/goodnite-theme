@@ -91,10 +91,49 @@ function goodnite_heading( string $text, bool $break_after_first_period = false 
  */
 function goodnite_url( mixed $value, string $fallback = '/' ): string {
 	$value = is_string( $value ) && '' !== trim( $value ) ? trim( $value ) : $fallback;
-	if ( '#' === $value || preg_match( '#^(https?:|mailto:|tel:)#i', $value ) ) {
+	if ( '#' === $value || 0 === strpos( $value, '#' ) || preg_match( '#^(https?:|mailto:|tel:)#i', $value ) ) {
 		return $value;
 	}
 	return home_url( '/' . ltrim( $value, '/' ) );
+}
+
+/**
+ * Resolve the permalink of the first published page assigned a given template,
+ * falling back to a default path if no page is assigned yet.
+ *
+ * @param string $template Relative template path (e.g. 'page-templates/template-hospitality.php').
+ * @param string $fallback Fallback path (e.g. '/hospitality').
+ * @return string
+ */
+function goodnite_get_page_url_by_template( string $template, string $fallback ): string {
+	static $cache = array();
+
+	if ( isset( $cache[ $template ] ) ) {
+		return $cache[ $template ];
+	}
+
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => $template,
+			'no_found_rows'  => true,
+		)
+	);
+
+	if ( ! empty( $pages ) ) {
+		$permalink = get_permalink( (int) $pages[0] );
+		if ( is_string( $permalink ) && '' !== $permalink ) {
+			$cache[ $template ] = $permalink;
+			return $permalink;
+		}
+	}
+
+	$cache[ $template ] = goodnite_url( $fallback );
+	return $cache[ $template ];
 }
 
 /**
