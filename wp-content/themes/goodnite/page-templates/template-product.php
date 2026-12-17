@@ -44,11 +44,14 @@ get_header();
 	<script type="application/json" id="gn-pdp-data"><?php
 	echo gn_json_for_script(
 		array(
-			'id'             => $product['id'],
-			'name'           => $product['name'],
-			'variants'       => $product['variants'],
-			'defaultVariant' => $product['default_variant'],
-			'gallery'        => array_map(
+			'id'              => $product['id'],
+			'name'            => $product['name'],
+			'variants'        => $product['variants'],
+			'defaultVariant'  => $product['default_variant'],
+			'optionSets'      => $product['option_sets'] ?? array(),
+			'defaultOptions'  => $product['default_options'] ?? array(),
+			'variationPrices' => $product['variation_prices'] ?? array(),
+			'gallery'         => array_map(
 				static function ( array $img ): array {
 					$src        = (string) ( $img['src'] ?? '' );
 					$img['src'] = ( 0 === strpos( $src, 'http' ) || 0 === strpos( $src, '//' ) )

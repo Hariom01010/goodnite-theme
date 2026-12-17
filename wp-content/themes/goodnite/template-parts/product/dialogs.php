@@ -16,6 +16,13 @@ $zoom_img     = $product['gallery'][0] ?? array( 'src' => '', 'alt' => '' );
 $zoom_img_url = ( 0 === strpos( $zoom_img['src'], 'http' ) || 0 === strpos( $zoom_img['src'], '//' ) )
 	? $zoom_img['src']
 	: goodnite_asset_url( $zoom_img['src'] );
+
+$option_sets      = $product['option_sets'] ?? array();
+$heights_list     = (array) ( $option_sets['heights'] ?? array() );
+$pillow_list      = (array) ( $option_sets['pillow_tops'] ?? array( 'without', 'with' ) );
+$firmness_list    = (array) ( $option_sets['firmness_options'] ?? array() );
+$colour_list      = (array) ( $option_sets['colours'] ?? array() );
+$has_var_matrix   = ! empty( $product['variation_prices'] );
 ?>
 <dialog class="gn-pdp-dialog gn-size-dialog" id="size-picker" aria-labelledby="size-picker-title" data-size-dialog>
 	<div class="gn-pdp-dialog__head">
@@ -42,13 +49,45 @@ $zoom_img_url = ( 0 === strpos( $zoom_img['src'], 'http' ) || 0 === strpos( $zoo
 			<?php endforeach; ?>
 		</div>
 	</div>
-	<div class="gn-size-dialog__step">
-		<h3><?php esc_html_e( 'Pillow Top', 'goodnite' ); ?></h3>
-		<div class="gn-size-dialog__options" data-size-pillow>
-			<button type="button" data-size-pillow-option="without"><?php esc_html_e( 'Without Pillow Top', 'goodnite' ); ?></button>
-			<button type="button" data-size-pillow-option="with"><?php esc_html_e( 'With Pillow Top', 'goodnite' ); ?></button>
+	<?php if ( ! empty( $heights_list ) ) : ?>
+		<div class="gn-size-dialog__step">
+			<h3><?php esc_html_e( 'Height', 'goodnite' ); ?></h3>
+			<div class="gn-size-dialog__options" data-size-heights>
+				<?php foreach ( $heights_list as $height_label ) : ?>
+					<button type="button" data-size-height="<?php echo esc_attr( $height_label ); ?>"><?php echo esc_html( $height_label ); ?></button>
+				<?php endforeach; ?>
+			</div>
 		</div>
-	</div>
+	<?php endif; ?>
+	<?php if ( count( $pillow_list ) > 1 || ! $has_var_matrix ) : ?>
+		<div class="gn-size-dialog__step">
+			<h3><?php esc_html_e( 'Pillow Top', 'goodnite' ); ?></h3>
+			<div class="gn-size-dialog__options" data-size-pillow>
+				<button type="button" data-size-pillow-option="without"><?php esc_html_e( 'Without Pillow Top', 'goodnite' ); ?></button>
+				<button type="button" data-size-pillow-option="with"><?php esc_html_e( 'With Pillow Top', 'goodnite' ); ?></button>
+			</div>
+		</div>
+	<?php endif; ?>
+	<?php if ( count( $firmness_list ) > 1 ) : ?>
+		<div class="gn-size-dialog__step">
+			<h3><?php esc_html_e( 'Firmness Option', 'goodnite' ); ?></h3>
+			<div class="gn-size-dialog__options" data-size-firmness>
+				<?php foreach ( $firmness_list as $firm_opt ) : ?>
+					<button type="button" data-size-firmness-option="<?php echo esc_attr( $firm_opt ); ?>"><?php echo esc_html( $firm_opt ); ?></button>
+				<?php endforeach; ?>
+			</div>
+		</div>
+	<?php endif; ?>
+	<?php if ( count( $colour_list ) > 1 ) : ?>
+		<div class="gn-size-dialog__step">
+			<h3><?php esc_html_e( 'Colour', 'goodnite' ); ?></h3>
+			<div class="gn-size-dialog__options" data-size-colour>
+				<?php foreach ( $colour_list as $colour_opt ) : ?>
+					<button type="button" data-size-colour-option="<?php echo esc_attr( $colour_opt ); ?>"><?php echo esc_html( $colour_opt ); ?></button>
+				<?php endforeach; ?>
+			</div>
+		</div>
+	<?php endif; ?>
 	<div class="gn-size-dialog__footer">
 		<button type="button" class="gn-size-dialog__confirm" data-size-confirm><?php esc_html_e( 'Confirm Size', 'goodnite' ); ?></button>
 	</div>
@@ -62,13 +101,56 @@ $zoom_img_url = ( 0 === strpos( $zoom_img['src'], 'http' ) || 0 === strpos( $zoo
 		</button>
 	</div>
 	<div class="gn-chart__scroll">
+		<?php
+		// Build dynamic price tier columns when live WooCommerce variation matrix exists.
+		$chart_tiers = array();
+		if ( $has_var_matrix ) {
+			$default_colour = $colour_list[0] ?? '';
+			foreach ( ( $heights_list ?: array( '' ) ) as $h_opt ) {
+				foreach ( ( $pillow_list ?: array( 'without' ) ) as $p_opt ) {
+					foreach ( ( $firmness_list ?: array( '' ) ) as $f_opt ) {
+						$has_any = false;
+						foreach ( $product['variants'] as $opt ) {
+							$k = $opt['id'] . '|' . $h_opt . '|' . $p_opt . '|' . $f_opt . '|' . $default_colour;
+							if ( isset( $product['variation_prices'][ $k ] ) ) {
+								$has_any = true;
+								break;
+							}
+						}
+						if ( $has_any ) {
+							$parts = array_filter(
+								array(
+									$h_opt,
+									count( $pillow_list ) > 1 ? ( 'with' === $p_opt ? __( 'With Pillow Top', 'goodnite' ) : __( 'Without Pillow Top', 'goodnite' ) ) : '',
+									count( $firmness_list ) > 1 ? $f_opt : '',
+								)
+							);
+							$chart_tiers[] = array(
+								'label'    => implode( ' · ', $parts ) ?: __( 'Price', 'goodnite' ),
+								'height'   => $h_opt,
+								'pillow'   => $p_opt,
+								'firmness' => $f_opt,
+								'colour'   => $default_colour,
+							);
+						}
+					}
+				}
+			}
+		}
+		?>
 		<table>
 			<thead>
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Bed Size', 'goodnite' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Dimensions (inches)', 'goodnite' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Without Pillow Top', 'goodnite' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'With Pillow Top', 'goodnite' ); ?></th>
+					<?php if ( ! empty( $chart_tiers ) ) : ?>
+						<?php foreach ( $chart_tiers as $tier ) : ?>
+							<th scope="col"><?php echo esc_html( $tier['label'] ); ?></th>
+						<?php endforeach; ?>
+					<?php else : ?>
+						<th scope="col"><?php esc_html_e( 'Without Pillow Top', 'goodnite' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'With Pillow Top', 'goodnite' ); ?></th>
+					<?php endif; ?>
 				</tr>
 			</thead>
 			<tbody>
@@ -78,22 +160,46 @@ $zoom_img_url = ( 0 === strpos( $zoom_img['src'], 'http' ) || 0 === strpos( $zoo
 						if ( $option['category'] !== $category ) {
 							continue;
 						}
-						$plain_price  = gn_display_price( $product, $option['id'], false );
-						$pillow_price = gn_display_price( $product, $option['id'], true );
 						?>
 						<tr>
 							<th scope="row" data-label="<?php esc_attr_e( 'Bed Size', 'goodnite' ); ?>"><?php echo esc_html( $category ); ?></th>
 							<td data-label="<?php esc_attr_e( 'Dimensions', 'goodnite' ); ?>"><?php echo esc_html( $option['length_in'] . ' × ' . $option['width_in'] ); ?></td>
-							<td data-label="<?php esc_attr_e( 'Without Pillow Top', 'goodnite' ); ?>">
-								<button type="button" data-chart-size="<?php echo esc_attr( $option['id'] ); ?>" data-chart-pillow="without" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s without Pillow Top', 'goodnite' ), gn_variant_label( $option ) ) ); ?>">
-									<?php echo esc_html( null === $plain_price ? __( 'Unavailable', 'goodnite' ) : gn_money( $plain_price ) ); ?>
-								</button>
-							</td>
-							<td data-label="<?php esc_attr_e( 'With Pillow Top', 'goodnite' ); ?>">
-								<button type="button" data-chart-size="<?php echo esc_attr( $option['id'] ); ?>" data-chart-pillow="with" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s with Pillow Top', 'goodnite' ), gn_variant_label( $option ) ) ); ?>">
-									<?php echo esc_html( null === $pillow_price ? __( 'Unavailable', 'goodnite' ) : gn_money( $pillow_price ) ); ?>
-								</button>
-							</td>
+							<?php if ( ! empty( $chart_tiers ) ) : ?>
+								<?php foreach ( $chart_tiers as $tier ) : ?>
+									<?php
+									$t_key   = $option['id'] . '|' . $tier['height'] . '|' . $tier['pillow'] . '|' . $tier['firmness'] . '|' . $tier['colour'];
+									$t_price = $product['variation_prices'][ $t_key ] ?? null;
+									?>
+									<td data-label="<?php echo esc_attr( $tier['label'] ); ?>">
+										<?php if ( null !== $t_price ) : ?>
+											<button type="button"
+												data-chart-size="<?php echo esc_attr( $option['id'] ); ?>"
+												data-chart-height="<?php echo esc_attr( $tier['height'] ); ?>"
+												data-chart-pillow="<?php echo esc_attr( $tier['pillow'] ); ?>"
+												data-chart-firmness="<?php echo esc_attr( $tier['firmness'] ); ?>">
+												<?php echo esc_html( gn_money( (int) $t_price ) ); ?>
+											</button>
+										<?php else : ?>
+											<span><?php esc_html_e( '—', 'goodnite' ); ?></span>
+										<?php endif; ?>
+									</td>
+								<?php endforeach; ?>
+							<?php else : ?>
+								<?php
+								$plain_price  = gn_display_price( $product, $option['id'], false );
+								$pillow_price = gn_display_price( $product, $option['id'], true );
+								?>
+								<td data-label="<?php esc_attr_e( 'Without Pillow Top', 'goodnite' ); ?>">
+									<button type="button" data-chart-size="<?php echo esc_attr( $option['id'] ); ?>" data-chart-pillow="without" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s without Pillow Top', 'goodnite' ), gn_variant_label( $option ) ) ); ?>">
+										<?php echo esc_html( null === $plain_price ? __( 'Unavailable', 'goodnite' ) : gn_money( $plain_price ) ); ?>
+									</button>
+								</td>
+								<td data-label="<?php esc_attr_e( 'With Pillow Top', 'goodnite' ); ?>">
+									<button type="button" data-chart-size="<?php echo esc_attr( $option['id'] ); ?>" data-chart-pillow="with" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s with Pillow Top', 'goodnite' ), gn_variant_label( $option ) ) ); ?>">
+										<?php echo esc_html( null === $pillow_price ? __( 'Unavailable', 'goodnite' ) : gn_money( $pillow_price ) ); ?>
+									</button>
+								</td>
+							<?php endif; ?>
 						</tr>
 					<?php endforeach; ?>
 				<?php endforeach; ?>

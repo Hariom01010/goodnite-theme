@@ -5,9 +5,28 @@
   if (!root || !dataElement) return;
   const data = JSON.parse(dataElement.textContent);
   const variants = data.variants || {};
-  const state = { variant: data.defaultVariant, pillow: 'without', custom: null, image: 0 };
+  const optionSets = data.optionSets || {};
+  const defaultOpts = data.defaultOptions || {};
+  const variationPrices = data.variationPrices || {};
+  const hasVariationMatrix = Object.keys(variationPrices).length > 0;
+  const state = {
+    variant: data.defaultVariant,
+    height: defaultOpts.height || '',
+    pillow: defaultOpts.pillow || 'without',
+    firmness: defaultOpts.firmness || '',
+    colour: defaultOpts.colour || '',
+    custom: null,
+    image: 0
+  };
   const money = (value, decimals = 0) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
-  const variantLabel = (variant) => `${variant.category} — ${variant.length_in} × ${variant.width_in} in`;
+  const variantLabel = (variant) => {
+    const parts = [`${variant.category} — ${variant.length_in} × ${variant.width_in} in`];
+    if (state.height) parts.push(state.height);
+    if (state.firmness) parts.push(state.firmness);
+    if ((optionSets.colours || []).length > 1 && state.colour) parts.push(state.colour);
+    if ((optionSets.pillow_tops || []).length > 1 && state.pillow === 'with') parts.push('With Pillow Top');
+    return parts.join(' · ');
+  };
   const $ = (selector) => root.querySelector(selector);
   const priceBox = $('.gn-pdp-price');
   if (priceBox && !priceBox.querySelector('small')) {
@@ -48,10 +67,21 @@
   }));
 
   function currentVariant() { return variants[state.variant] || null; }
-  function refreshPrice() {
+  function matrixKey(variantId, height, pillow, firmness, colour) {
+    return `${variantId}|${height || ''}|${pillow || 'without'}|${firmness || ''}|${colour || ''}`;
+  }
+  function lookupPrice() {
+    if (hasVariationMatrix) {
+      const k = matrixKey(state.variant, state.height, state.pillow, state.firmness, state.colour);
+      if (Number.isFinite(variationPrices[k])) return variationPrices[k];
+    }
     const variant = currentVariant();
     const priceKey = `${state.variant}:${state.pillow}`;
-    const amount = data.pricesApproved ? data.approvedPrices?.[priceKey] : variant && variant[state.pillow === 'with' ? 'reference_with_pt_inr' : 'reference_without_pt_inr'];
+    return data.pricesApproved ? data.approvedPrices?.[priceKey] : variant && variant[state.pillow === 'with' ? 'reference_with_pt_inr' : 'reference_without_pt_inr'];
+  }
+  function refreshPrice() {
+    const variant = currentVariant();
+    const amount = lookupPrice();
     const displayedAmount = state.custom?.amount ?? amount;
     const text = Number.isFinite(displayedAmount) && displayedAmount > 0 ? money(displayedAmount, state.custom ? 2 : 0) : 'Price unavailable';
     $('[data-price]').textContent = text;
@@ -64,9 +94,45 @@
   const sizeDialog = $('[data-size-dialog]');
   const categoryButtons = Array.from(root.querySelectorAll('[data-size-category]'));
   const dimensionButtons = Array.from(root.querySelectorAll('[data-size-dimension]'));
+  const heightButtons = Array.from(root.querySelectorAll('[data-size-height]'));
   const pillowButtons = Array.from(root.querySelectorAll('[data-size-pillow-option]'));
+  const firmnessButtons = Array.from(root.querySelectorAll('[data-size-firmness-option]'));
+  const colourButtons = Array.from(root.querySelectorAll('[data-size-colour-option]'));
   let draftVariant = state.variant;
+  let draftHeight = state.height;
   let draftPillow = state.pillow;
+  let draftFirmness = state.firmness;
+  let draftColour = state.colour;
+
+  function reconcileDraftCombination() {
+    if (!hasVariationMatrix) return;
+    if (Number.isFinite(variationPrices[matrixKey(draftVariant, draftHeight, draftPillow, draftFirmness, draftColour)])) return;
+    // Snap dependent options to the first valid match for the newly picked size/height.
+    const prefix = `${draftVariant}|${draftHeight}|`;
+    const matchKey = Object.keys(variationPrices).find((k) => k.startsWith(prefix))
+      || Object.keys(variationPrices).find((k) => k.startsWith(`${draftVariant}|`));
+    if (matchKey) {
+      const parts = matchKey.split('|');
+      draftHeight = parts[1] || '';
+      draftPillow = parts[2] || 'without';
+      draftFirmness = parts[3] || '';
+      draftColour = parts[4] || '';
+    }
+  }
+
+  function hasAnyMatchFor(test) {
+    if (!hasVariationMatrix) return true;
+    return Object.keys(variationPrices).some((k) => {
+      const [v, h, p, f, c] = k.split('|');
+      if (test.variant !== undefined && v !== test.variant) return false;
+      if (test.height !== undefined && h !== test.height) return false;
+      if (test.pillow !== undefined && p !== test.pillow) return false;
+      if (test.firmness !== undefined && f !== test.firmness) return false;
+      if (test.colour !== undefined && c !== test.colour) return false;
+      return true;
+    });
+  }
+
   function renderSizeDialog() {
     const variant = variants[draftVariant];
     const category = variant?.category || categoryButtons[0]?.dataset.sizeCategory;
@@ -76,11 +142,33 @@
       button.hidden = !visible;
       button.classList.toggle('is-selected', button.dataset.sizeDimension === draftVariant);
     });
-    pillowButtons.forEach((button) => button.classList.toggle('is-selected', button.dataset.sizePillowOption === draftPillow));
+    heightButtons.forEach((button) => {
+      const h = button.dataset.sizeHeight;
+      button.disabled = hasVariationMatrix && !hasAnyMatchFor({ variant: draftVariant, height: h });
+      button.classList.toggle('is-selected', h === draftHeight);
+    });
+    pillowButtons.forEach((button) => {
+      const p = button.dataset.sizePillowOption;
+      button.disabled = hasVariationMatrix && !hasAnyMatchFor({ variant: draftVariant, height: draftHeight, pillow: p });
+      button.classList.toggle('is-selected', p === draftPillow);
+    });
+    firmnessButtons.forEach((button) => {
+      const f = button.dataset.sizeFirmnessOption;
+      button.disabled = hasVariationMatrix && !hasAnyMatchFor({ variant: draftVariant, height: draftHeight, firmness: f });
+      button.classList.toggle('is-selected', f === draftFirmness);
+    });
+    colourButtons.forEach((button) => {
+      const c = button.dataset.sizeColourOption;
+      button.disabled = hasVariationMatrix && !hasAnyMatchFor({ variant: draftVariant, height: draftHeight, colour: c });
+      button.classList.toggle('is-selected', c === draftColour);
+    });
   }
   function openSizeDialog() {
     draftVariant = state.variant;
+    draftHeight = state.height;
     draftPillow = state.pillow;
+    draftFirmness = state.firmness;
+    draftColour = state.colour;
     renderSizeDialog();
     sizeDialog.showModal();
   }
@@ -96,18 +184,41 @@
   categoryButtons.forEach((button) => button.addEventListener('click', () => {
     const matching = Object.values(variants).find((variant) => variant.category === button.dataset.sizeCategory);
     if (matching) draftVariant = matching.id;
+    reconcileDraftCombination();
     renderSizeDialog();
   }));
   dimensionButtons.forEach((button) => button.addEventListener('click', () => {
     draftVariant = button.dataset.sizeDimension;
+    reconcileDraftCombination();
+    renderSizeDialog();
+  }));
+  heightButtons.forEach((button) => button.addEventListener('click', () => {
+    if (button.disabled) return;
+    draftHeight = button.dataset.sizeHeight;
+    reconcileDraftCombination();
     renderSizeDialog();
   }));
   pillowButtons.forEach((button) => button.addEventListener('click', () => {
+    if (button.disabled) return;
     draftPillow = button.dataset.sizePillowOption;
     renderSizeDialog();
   }));
+  firmnessButtons.forEach((button) => button.addEventListener('click', () => {
+    if (button.disabled) return;
+    draftFirmness = button.dataset.sizeFirmnessOption;
+    reconcileDraftCombination();
+    renderSizeDialog();
+  }));
+  colourButtons.forEach((button) => button.addEventListener('click', () => {
+    if (button.disabled) return;
+    draftColour = button.dataset.sizeColourOption;
+    renderSizeDialog();
+  }));
   $('[data-size-confirm]').addEventListener('click', () => {
+    state.height = draftHeight;
     state.pillow = draftPillow;
+    state.firmness = draftFirmness;
+    state.colour = draftColour;
     selectVariant(draftVariant, true);
     sizeDialog.close();
   });
@@ -180,8 +291,10 @@
     helpForm.querySelector('button[type="submit"]').disabled = true;
   });
   root.querySelectorAll('[data-chart-size]').forEach((button) => button.addEventListener('click', () => {
-    selectVariant(button.dataset.chartSize);
+    if (button.dataset.chartHeight !== undefined) state.height = button.dataset.chartHeight;
     if (button.dataset.chartPillow) state.pillow = button.dataset.chartPillow;
+    if (button.dataset.chartFirmness !== undefined) state.firmness = button.dataset.chartFirmness;
+    selectVariant(button.dataset.chartSize);
     refreshPrice();
     $('[data-chart-dialog]').close();
   }));
@@ -259,7 +372,13 @@
 
   function standardMessage() {
     const variant = currentVariant();
-    return `Hello Goodnite, I'm interested in the ${data.name} mattress. My preferred size is ${variant ? `${variant.length_in} × ${variant.width_in} inches` : 'not yet selected'}, ${state.pillow === 'with' ? 'with' : 'without'} Pillow Top. Could you help me with the details?`;
+    const extras = [
+      state.height,
+      state.firmness,
+      (optionSets.colours || []).length > 1 ? state.colour : '',
+      state.pillow === 'with' ? 'with Pillow Top' : 'without Pillow Top'
+    ].filter(Boolean).join(', ');
+    return `Hello Goodnite, I'm interested in the ${data.name} mattress. My preferred size is ${variant ? `${variant.length_in} × ${variant.width_in} inches` : 'not yet selected'} (${extras}). Could you help me with the details?`;
   }
   function updateWhatsapp() {
     const link = $('[data-whatsapp]');

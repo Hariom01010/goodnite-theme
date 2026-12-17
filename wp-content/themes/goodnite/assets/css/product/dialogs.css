@@ -100,6 +100,12 @@
   display: none;
 }
 
+.gn-size-dialog__options button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
 .gn-size-dialog__footer {
   position: sticky;
   bottom: 0;

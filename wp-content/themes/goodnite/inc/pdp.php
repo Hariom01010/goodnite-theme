@@ -58,14 +58,26 @@ if ( ! function_exists( 'gn_display_price' ) ) {
 	/**
 	 * Display price calculator.
 	 *
-	 * @param array  $product Product array.
-	 * @param string $variant_id Variant identifier.
+	 * @param array  $product         Product array.
+	 * @param string $variant_id      Variant identifier.
 	 * @param bool   $with_pillow_top Pillow top flag.
+	 * @param array  $options         Optional extended variation attributes (height, firmness, colour).
 	 * @return int|null Computed price or null if unavailable.
 	 */
-	function gn_display_price( array $product, string $variant_id, bool $with_pillow_top ): ?int {
+	function gn_display_price( array $product, string $variant_id, bool $with_pillow_top, array $options = array() ): ?int {
 		if ( ! isset( $product['variants'][ $variant_id ] ) ) {
 			return null;
+		}
+		if ( ! empty( $product['variation_prices'] ) ) {
+			$defaults = $product['default_options'] ?? array();
+			$pt_key   = $with_pillow_top ? 'with' : 'without';
+			$height   = (string) ( $options['height'] ?? ( $defaults['height'] ?? '' ) );
+			$firmness = (string) ( $options['firmness'] ?? ( $defaults['firmness'] ?? '' ) );
+			$colour   = (string) ( $options['colour'] ?? ( $defaults['colour'] ?? '' ) );
+			$full_key = $variant_id . '|' . $height . '|' . $pt_key . '|' . $firmness . '|' . $colour;
+			if ( isset( $product['variation_prices'][ $full_key ] ) ) {
+				return (int) $product['variation_prices'][ $full_key ];
+			}
 		}
 		if ( empty( $product['variant_prices_approved'] ) ) {
 			return gn_reference_price( $product['variants'][ $variant_id ], $with_pillow_top );
@@ -128,6 +140,156 @@ if ( ! function_exists( 'gn_json_for_script' ) ) {
 }
 
 /**
+ * Extract WooCommerce variation matrix (sizes, heights, firmness, colour, pillow top, and prices).
+ *
+ * @param WC_Product $wc_product WooCommerce product object.
+ * @return array<string, mixed>|null Structured variation data or null when no priced variations exist.
+ */
+function goodnite_extract_wc_variations( WC_Product $wc_product ): ?array {
+	if ( ! $wc_product->is_type( 'variable' ) ) {
+		return null;
+	}
+
+	$child_ids = $wc_product->get_children();
+	if ( empty( $child_ids ) ) {
+		return null;
+	}
+
+	$dim_unit       = get_option( 'woocommerce_dimension_unit', 'cm' );
+	$variants       = array();
+	$approved       = array();
+	$var_prices     = array();
+	$heights        = array();
+	$pillow_tops    = array();
+	$firmness_opts  = array();
+	$colours        = array();
+	$default_combo  = null;
+	$min_price      = null;
+
+	foreach ( $child_ids as $cid ) {
+		$v = wc_get_product( (int) $cid );
+		if ( ! $v instanceof WC_Product_Variation || 'publish' !== $v->get_status() ) {
+			continue;
+		}
+
+		$raw_price = $v->get_regular_price() ?: $v->get_price();
+		$price_int = is_numeric( $raw_price ) ? (int) round( (float) $raw_price ) : 0;
+		$attrs     = $v->get_attributes();
+
+		$bed_type  = trim( (string) ( $attrs['bed-type'] ?? ( $attrs['pa_bed-type'] ?? '' ) ) );
+		$dimension = trim( (string) ( $attrs['dimension'] ?? ( $attrs['pa_dimension'] ?? '' ) ) );
+		$height    = trim( (string) ( $attrs['height'] ?? ( $attrs['pa_height'] ?? '' ) ) );
+		$pt_raw    = trim( (string) ( $attrs['pillow-top'] ?? ( $attrs['pa_pillow-top'] ?? 'Without Pillow Top' ) ) );
+		$firmness  = trim( (string) ( $attrs['firmness-option'] ?? ( $attrs['pa_firmness-option'] ?? '' ) ) );
+		$colour    = trim( (string) ( $attrs['colour'] ?? ( $attrs['pa_colour'] ?? '' ) ) );
+
+		$len_in = (float) get_post_meta( (int) $cid, '_gn_length_in', true );
+		$wid_in = (float) get_post_meta( (int) $cid, '_gn_width_in', true );
+
+		if ( ( $len_in <= 0 || $wid_in <= 0 ) && preg_match( '/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i', $dimension, $dm ) ) {
+			$len_in = (float) $dm[1];
+			$wid_in = (float) $dm[2];
+		}
+		if ( $len_in <= 0 && '' !== $v->get_length() ) {
+			$len_in = ( 'in' === $dim_unit ) ? (float) $v->get_length() : round( (float) $v->get_length() / 2.54, 1 );
+		}
+		if ( $wid_in <= 0 && '' !== $v->get_width() ) {
+			$wid_in = ( 'in' === $dim_unit ) ? (float) $v->get_width() : round( (float) $v->get_width() / 2.54, 1 );
+		}
+
+		$len_num = ( floor( $len_in ) === $len_in ) ? (int) $len_in : $len_in;
+		$wid_num = ( floor( $wid_in ) === $wid_in ) ? (int) $wid_in : $wid_in;
+		$size_id = (string) ( get_post_meta( (int) $cid, '_gn_size_id', true ) ?: ( ( $len_num > 0 && $wid_num > 0 ) ? ( $len_num . 'x' . $wid_num ) : sanitize_title( $dimension ?: (string) $cid ) ) );
+
+		if ( ! isset( $variants[ $size_id ] ) ) {
+			$variants[ $size_id ] = array(
+				'id'                       => $size_id,
+				'length_in'                => $len_num,
+				'width_in'                 => $wid_num,
+				'category'                 => $bed_type ?: 'Standard',
+				'reference_without_pt_inr' => 0,
+				'reference_with_pt_inr'    => 0,
+			);
+		}
+
+		$is_with_pt = ( false !== stripos( $pt_raw, 'with pillow' ) && false === stripos( $pt_raw, 'without' ) );
+		$pt_key     = $is_with_pt ? 'with' : 'without';
+
+		if ( '' !== $height && ! in_array( $height, $heights, true ) ) {
+			$heights[] = $height;
+		}
+		if ( ! in_array( $pt_key, $pillow_tops, true ) ) {
+			$pillow_tops[] = $pt_key;
+		}
+		if ( '' !== $firmness && ! in_array( $firmness, $firmness_opts, true ) ) {
+			$firmness_opts[] = $firmness;
+		}
+		if ( '' !== $colour && ! in_array( $colour, $colours, true ) ) {
+			$colours[] = $colour;
+		}
+
+		if ( $price_int > 0 ) {
+			$full_key                = $size_id . '|' . $height . '|' . $pt_key . '|' . $firmness . '|' . $colour;
+			$var_prices[ $full_key ] = $price_int;
+
+			$legacy_key = $size_id . ':' . $pt_key;
+			if ( ! isset( $approved[ $legacy_key ] ) || $price_int < $approved[ $legacy_key ] ) {
+				$approved[ $legacy_key ] = $price_int;
+			}
+			$ref_col = $is_with_pt ? 'reference_with_pt_inr' : 'reference_without_pt_inr';
+			if ( 0 === $variants[ $size_id ][ $ref_col ] || $price_int < $variants[ $size_id ][ $ref_col ] ) {
+				$variants[ $size_id ][ $ref_col ] = $price_int;
+			}
+
+			if ( null === $min_price || $price_int < $min_price ) {
+				$min_price     = $price_int;
+				$default_combo = array(
+					'variant'  => $size_id,
+					'height'   => $height,
+					'pillow'   => $pt_key,
+					'firmness' => $firmness,
+					'colour'   => $colour,
+				);
+			}
+		}
+	}
+
+	if ( empty( $var_prices ) || empty( $variants ) ) {
+		return null;
+	}
+
+	// Sort heights naturally by numeric inches (e.g. 5 in, 6 in, 8 in, 10 in, 12 in).
+	usort(
+		$heights,
+		static function ( string $a, string $b ): int {
+			$na = preg_match( '/(\d+(?:\.\d+)?)/', $a, $ma ) ? (float) $ma[1] : 0.0;
+			$nb = preg_match( '/(\d+(?:\.\d+)?)/', $b, $mb ) ? (float) $mb[1] : 0.0;
+			return $na <=> $nb;
+		}
+	);
+
+	return array(
+		'variants'                => $variants,
+		'default_variant'         => $default_combo['variant'] ?? (string) array_key_first( $variants ),
+		'approved_prices_inr'     => $approved,
+		'variation_prices'        => $var_prices,
+		'variant_prices_approved' => true,
+		'option_sets'             => array(
+			'heights'          => $heights,
+			'pillow_tops'      => $pillow_tops,
+			'firmness_options' => $firmness_opts,
+			'colours'          => $colours,
+		),
+		'default_options'         => array(
+			'height'   => $default_combo['height'] ?? ( $heights[0] ?? '' ),
+			'pillow'   => $default_combo['pillow'] ?? ( $pillow_tops[0] ?? 'without' ),
+			'firmness' => $default_combo['firmness'] ?? ( $firmness_opts[0] ?? '' ),
+			'colour'   => $default_combo['colour'] ?? ( $colours[0] ?? '' ),
+		),
+	);
+}
+
+/**
  * Get product configuration data array, enriched with SCF custom fields
  * and falling back to the reference prototype dataset.
  *
@@ -137,6 +299,21 @@ if ( ! function_exists( 'gn_json_for_script' ) ) {
 function goodnite_get_product_data( ?int $post_id = null ): array {
 	$data_file = get_template_directory() . '/inc/data/kayler.php';
 	$product   = file_exists( $data_file ) ? require $data_file : array();
+
+	$product['option_sets']     = $product['option_sets'] ?? array(
+		'heights'          => array(),
+		'pillow_tops'      => array( 'without', 'with' ),
+		'firmness_options' => array(),
+		'colours'          => array(),
+	);
+	$product['default_options'] = $product['default_options'] ?? array(
+		'height'   => '',
+		'pillow'   => 'without',
+		'firmness' => '',
+		'colour'   => '',
+	);
+	$product['variation_prices'] = $product['variation_prices'] ?? array();
+	$product['tax_note']         = $product['tax_note'] ?? 'Inclusive all taxes';
 
 	if ( ! $post_id ) {
 		$post_id = get_the_ID() ?: get_queried_object_id();
@@ -196,6 +373,23 @@ function goodnite_get_product_data( ?int $post_id = null ): array {
 
 			if ( $wc_product->is_purchasable() ) {
 				$product['cart_connected'] = true;
+			}
+
+			// Extract live WooCommerce variations and pricing when available.
+			$wc_var_data = goodnite_extract_wc_variations( $wc_product );
+			if ( null !== $wc_var_data ) {
+				$product['variants']                = $wc_var_data['variants'];
+				$product['default_variant']         = $wc_var_data['default_variant'];
+				$product['approved_prices_inr']     = $wc_var_data['approved_prices_inr'];
+				$product['variation_prices']        = $wc_var_data['variation_prices'];
+				$product['variant_prices_approved'] = true;
+				$product['option_sets']             = $wc_var_data['option_sets'];
+				$product['default_options']         = $wc_var_data['default_options'];
+			}
+
+			$raw_tax_note = trim( (string) get_post_meta( $post_id, '_gn_tax_note', true ) );
+			if ( '' !== $raw_tax_note && ! in_array( strtolower( $raw_tax_note ), array( 'needs confirmation', 'tbd', 'n/a' ), true ) ) {
+				$product['tax_note'] = $raw_tax_note;
 			}
 		}
 

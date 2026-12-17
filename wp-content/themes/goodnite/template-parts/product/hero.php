@@ -128,8 +128,20 @@ $main_img_url = (0 === strpos($main_img['src'], 'http') || 0 === strpos($main_im
 				<div class="gn-size-picker__row">
 					<button class="gn-size-picker__trigger" type="button" id="size-trigger" aria-haspopup="dialog"
 						aria-controls="size-picker" aria-labelledby="size-label size-value" data-size-trigger>
+						<?php
+						$def_opts      = $product['default_options'] ?? array();
+						$def_parts     = array_filter(
+							array(
+								gn_variant_label( $variant ),
+								$def_opts['height'] ?? '',
+								$def_opts['firmness'] ?? '',
+								( count( (array) ( $product['option_sets']['colours'] ?? array() ) ) > 1 ? ( $def_opts['colour'] ?? '' ) : '' ),
+								( 'with' === ( $def_opts['pillow'] ?? 'without' ) ? __( 'With Pillow Top', 'goodnite' ) : '' ),
+							)
+						);
+						?>
 						<span id="size-value"
-							data-size-value><?php echo esc_html(gn_variant_label($variant)); ?></span><?php echo goodnite_icon('chevron-down', 18, 1.8); ?>
+							data-size-value><?php echo esc_html( implode( ' · ', $def_parts ) ); ?></span><?php echo goodnite_icon('chevron-down', 18, 1.8); ?>
 					</button>
 					<button class="gn-size-picker__custom" type="button" data-open-custom>
 						<span><?php esc_html_e('Custom Size', 'goodnite'); ?></span><?php echo goodnite_icon('edit', 16, 1.8); ?>
@@ -143,10 +155,11 @@ $main_img_url = (0 === strpos($main_img['src'], 'http') || 0 === strpos($main_im
 		<div class="gn-pdp-purchase-row">
 			<div class="gn-pdp-price" aria-live="polite">
 				<strong data-price><?php
-				$starting_price = gn_display_price($product, $variant['id'], false);
+				$def_pillow     = 'with' === ( $product['default_options']['pillow'] ?? 'without' );
+				$starting_price = gn_display_price( $product, $variant['id'], $def_pillow, $product['default_options'] ?? array() );
 				echo esc_html(null === $starting_price ? __('Price unavailable', 'goodnite') : gn_money($starting_price));
 				?></strong>
-				<small><?php esc_html_e('Inclusive all taxes', 'goodnite'); ?></small>
+				<small><?php echo esc_html( $product['tax_note'] ?? __( 'Inclusive all taxes', 'goodnite' ) ); ?></small>
 			</div>
 		</div>
 		<div class="gn-pdp-purchase" data-purchase-area>
