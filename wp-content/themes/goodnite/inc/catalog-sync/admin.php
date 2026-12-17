@@ -194,6 +194,9 @@ function goodnite_catalog_ajax_import_step(): void {
 	if ( 'finalize' === $step || 'finalize' === $mode ) {
 		$imported_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) ( $payload['imported'] ?? array() ) ) ) ) );
 		$linked       = goodnite_catalog_resolve_recommendations( $imported_ids );
+		if ( function_exists( 'goodnite_flush_search_index_cache' ) ) {
+			goodnite_flush_search_index_cache();
+		}
 		@unlink( $file );
 		wp_send_json_success(
 			array(

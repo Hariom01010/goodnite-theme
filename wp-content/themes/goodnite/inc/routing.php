@@ -172,6 +172,18 @@ function goodnite_collection_template_include( string $template ): string {
 
 	$uri_path = goodnite_get_request_path();
 
+	if ( preg_match( '#^search/?$#i', $uri_path ) ) {
+		$search_template = locate_template( array( 'search.php' ) );
+		if ( $search_template ) {
+			if ( is_404() && isset( $wp_query ) ) {
+				status_header( 200 );
+				$wp_query->is_404    = false;
+				$wp_query->is_search = true;
+			}
+			return $search_template;
+		}
+	}
+
 	if ( preg_match( '#^find-your-mattress/?$#i', $uri_path ) ) {
 		$finder_template = locate_template( array( 'page-find-your-mattress.php' ) );
 		if ( $finder_template ) {

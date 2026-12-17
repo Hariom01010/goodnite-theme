@@ -19,10 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<button type="button" class="gn-search-panel__close focus-ring" data-search-close aria-label="<?php esc_attr_e( 'Close search', 'goodnite' ); ?>">×</button>
 		</div>
 
-		<form class="gn-search-panel__form" data-search-form action="<?php echo esc_url( goodnite_url( '/search.php' ) ); ?>" method="get" role="search">
+		<form class="gn-search-panel__form" data-search-form action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get" role="search">
 			<label class="screen-reader-text" for="goodnite-search-input"><?php esc_html_e( 'Search mattresses, collections, technologies, articles', 'goodnite' ); ?></label>
 			<span class="gn-search-panel__icon" aria-hidden="true"><?php echo goodnite_icon( 'search', 20, 1.7 ); ?></span>
-			<input id="goodnite-search-input" name="q" type="search" autocomplete="off" placeholder="<?php esc_attr_e( 'Search mattresses, collections, technologies, articles...', 'goodnite' ); ?>" data-search-input>
+			<input id="goodnite-search-input" name="s" type="search" autocomplete="off" placeholder="<?php esc_attr_e( 'Search mattresses, collections, technologies, articles...', 'goodnite' ); ?>" data-search-input>
 			<button type="button" class="gn-search-panel__clear focus-ring" data-search-clear aria-label="<?php esc_attr_e( 'Clear search query', 'goodnite' ); ?>" hidden>×</button>
 		</form>
 

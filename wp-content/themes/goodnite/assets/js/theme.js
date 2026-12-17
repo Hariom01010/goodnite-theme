@@ -344,6 +344,8 @@
           collection: 'Collections',
           technology: 'Technologies',
           page: 'Pages',
+          policy: 'Policies',
+          article: 'Articles',
         };
 
         Object.keys(groups).forEach((type) => {
@@ -375,9 +377,12 @@
         });
 
         if (scored.length > 10) {
+          const searchForm = panel.querySelector('[data-search-form]');
+          const searchAction = (searchForm && searchForm.getAttribute('action')) || '/';
+          const sep = searchAction.includes('?') ? '&' : '?';
           const moreLink = document.createElement('a');
           moreLink.className = 'gn-search-more';
-          moreLink.href = `/search.php?q=${encodeURIComponent(query)}`;
+          moreLink.href = `${searchAction}${sep}s=${encodeURIComponent(query)}`;
           moreLink.textContent = `View All Results for "${query}" →`;
           resultsContainer.appendChild(moreLink);
         }

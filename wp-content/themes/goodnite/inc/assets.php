@@ -49,7 +49,9 @@ function goodnite_enqueue_assets(): void {
 		|| is_page_template( 'page-find-your-mattress.php' )
 		|| is_page( array( 'home', 'homepage', 'find-your-mattress', 'stores' ) );
 
-	if ( $is_home_screen || $is_hospitality || $is_our_story ) {
+	$is_search_screen = is_search() || (bool) preg_match( '#^search/?$#i', function_exists( 'goodnite_get_request_path' ) ? goodnite_get_request_path() : '' );
+
+	if ( $is_home_screen || $is_hospitality || $is_our_story || $is_search_screen ) {
 		$home_css = get_template_directory() . '/assets/css/home.css';
 		if ( file_exists( $home_css ) ) {
 			wp_enqueue_style(
