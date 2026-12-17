@@ -237,14 +237,7 @@ if ( empty( $banners ) ) {
 $scf_page_size = function_exists( 'get_field' )
 	? ( $scf_context ? get_field( 'collection_page_size', $scf_context ) : get_field( 'collection_page_size' ) )
 	: null;
-$page_size     = ! empty( $scf_page_size ) ? (int) $scf_page_size : 16;
-
-$scf_catalog_note = function_exists( 'get_field' )
-	? ( $scf_context ? get_field( 'collection_catalog_note', $scf_context ) : get_field( 'collection_catalog_note' ) )
-	: null;
-$catalog_note     = ! empty( $scf_catalog_note )
-	? (string) $scf_catalog_note
-	: __( 'Product imagery and pricing are provisional pending catalogue verification.', 'goodnite' );
+$page_size = ! empty( $scf_page_size ) ? (int) $scf_page_size : 16;
 
 // -----------------------------------------------------------------------------
 // 3. EXTRACT DYNAMIC FILTER VALUES FOR DRAWER
@@ -382,7 +375,6 @@ get_header();
 					}
 					?>
 				</div>
-				<p class="gn-collection-products__note gn-plp-catalog-note"><?php echo esc_html( $catalog_note ); ?></p>
 				<p class="gn-collection-products__empty gn-plp-empty" data-product-empty hidden><?php esc_html_e( 'No products match the selected filters.', 'goodnite' ); ?></p>
 				<div class="gn-collection-products__load-more gn-plp-load-more" data-load-more-wrap hidden>
 					<button class="button-link outline" type="button" data-load-more><?php esc_html_e( 'Load More', 'goodnite' ); ?> <span aria-hidden="true">↓</span></button>
