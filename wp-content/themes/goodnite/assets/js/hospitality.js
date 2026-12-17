@@ -36,43 +36,67 @@
       if (!cards.length || !controls || !dots) return;
       grid.dataset.carouselReady = 'true';
 
-      cards.forEach((_, i) => {
-        const dot = document.createElement('button');
-        dot.className = 'products-carousel-dot' + (i === 0 ? ' is-active' : '');
-        dot.type = 'button';
-        dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-label', 'Show hospitality mattress ' + (i + 1));
-        dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-        dot.addEventListener('click', () => {
-          grid.scrollTo({ left: cards[i].offsetLeft, behavior: 'smooth' });
+      let stops = [];
+      const computeStops = () => {
+        const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+        const list = [];
+        if (maxScroll <= 12) return list;
+        cards.forEach((card) => {
+          const x = Math.min(maxScroll, Math.max(0, Math.round(card.offsetLeft)));
+          if (!list.length || x - list[list.length - 1] > 12) list.push(x);
         });
-        dots.appendChild(dot);
-      });
+        if (list.length) list[list.length - 1] = maxScroll;
+        return list;
+      };
 
-      const dotItems = [...dots.children];
-      const active = () => {
+      const activeIndex = () => {
+        if (!stops.length) return 0;
+        const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+        if (maxScroll > 0 && grid.scrollLeft >= maxScroll - 4) return stops.length - 1;
         let nearest = 0;
         let min = Infinity;
-        cards.forEach((card, i) => {
-          const distance = Math.abs(card.offsetLeft - grid.scrollLeft);
+        stops.forEach((x, i) => {
+          const distance = Math.abs(x - grid.scrollLeft);
           if (distance < min) {
             min = distance;
             nearest = i;
           }
         });
-        dotItems.forEach((dot, i) => {
+        return nearest;
+      };
+
+      const active = () => {
+        const nearest = activeIndex();
+        [...dots.children].forEach((dot, i) => {
           dot.classList.toggle('is-active', i === nearest);
           dot.setAttribute('aria-selected', i === nearest ? 'true' : 'false');
         });
       };
 
+      const buildDots = () => {
+        stops = computeStops();
+        dots.innerHTML = '';
+        controls.hidden = stops.length < 2;
+        stops.forEach((x, i) => {
+          const dot = document.createElement('button');
+          dot.className = 'products-carousel-dot' + (i === 0 ? ' is-active' : '');
+          dot.type = 'button';
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', 'Show hospitality mattress ' + (i + 1));
+          dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+          dot.addEventListener('click', () => {
+            grid.scrollTo({ left: x, behavior: 'smooth' });
+          });
+          dots.appendChild(dot);
+        });
+        active();
+      };
+
       const move = (direction) => {
-        let current = cards.findIndex(
-          (card) => Math.abs(card.offsetLeft - grid.scrollLeft) < card.offsetWidth * 0.5
-        );
-        if (current < 0) current = 0;
-        const next = Math.max(0, Math.min(cards.length - 1, current + direction));
-        grid.scrollTo({ left: cards[next].offsetLeft, behavior: 'smooth' });
+        if (!stops.length) return;
+        const current = activeIndex();
+        const next = Math.max(0, Math.min(stops.length - 1, current + direction));
+        grid.scrollTo({ left: stops[next], behavior: 'smooth' });
       };
 
       controls.querySelector('.hospitality-range__prev')?.addEventListener('click', () => move(-1));
@@ -87,8 +111,8 @@
         { passive: false }
       );
       grid.addEventListener('scroll', active, { passive: true });
-      window.addEventListener('resize', active, { passive: true });
-      active();
+      window.addEventListener('resize', buildDots, { passive: true });
+      buildDots();
     });
   };
 
@@ -99,40 +123,62 @@
       const cards = [...grid.children];
       if (!indicator || cards.length < 2) return;
 
-      cards.forEach((_, i) => {
-        const dot = document.createElement('button');
-        dot.className = 'products-carousel-dot' + (i === 0 ? ' is-active' : '');
-        dot.type = 'button';
-        dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-label', 'Show collection ' + (i + 1));
-        dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-        dot.addEventListener('click', () => {
-          grid.scrollTo({ left: cards[i].offsetLeft, behavior: 'smooth' });
+      let colStops = [];
+      const getColStops = () => {
+        const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+        const list = [];
+        if (maxScroll <= 12) return list;
+        cards.forEach((card) => {
+          const x = Math.min(maxScroll, Math.max(0, Math.round(card.offsetLeft)));
+          if (!list.length || x - list[list.length - 1] > 12) list.push(x);
         });
-        indicator.appendChild(dot);
-      });
+        if (list.length) list[list.length - 1] = maxScroll;
+        return list;
+      };
 
-      const dots = [...indicator.children];
       const update = () => {
+        const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
         let nearest = 0;
         let min = Infinity;
-        cards.forEach((card, i) => {
-          const distance = Math.abs(card.offsetLeft - grid.scrollLeft);
-          if (distance < min) {
-            min = distance;
-            nearest = i;
-          }
-        });
-        dots.forEach((dot, i) => {
+        if (maxScroll > 0 && grid.scrollLeft >= maxScroll - 4) {
+          nearest = Math.max(0, colStops.length - 1);
+        } else {
+          colStops.forEach((x, i) => {
+            const distance = Math.abs(x - grid.scrollLeft);
+            if (distance < min) {
+              min = distance;
+              nearest = i;
+            }
+          });
+        }
+        [...indicator.children].forEach((dot, i) => {
           dot.classList.toggle('is-active', i === nearest);
           dot.setAttribute('aria-selected', i === nearest ? 'true' : 'false');
         });
-        indicator.hidden = grid.scrollWidth <= grid.clientWidth + 2;
+      };
+
+      const buildCol = () => {
+        colStops = getColStops();
+        indicator.innerHTML = '';
+        indicator.hidden = colStops.length < 2;
+        colStops.forEach((x, i) => {
+          const dot = document.createElement('button');
+          dot.className = 'products-carousel-dot' + (i === 0 ? ' is-active' : '');
+          dot.type = 'button';
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', 'Show collection ' + (i + 1));
+          dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+          dot.addEventListener('click', () => {
+            grid.scrollTo({ left: x, behavior: 'smooth' });
+          });
+          indicator.appendChild(dot);
+        });
+        update();
       };
 
       grid.addEventListener('scroll', update, { passive: true });
-      window.addEventListener('resize', update, { passive: true });
-      update();
+      window.addEventListener('resize', buildCol, { passive: true });
+      buildCol();
     });
   };
 

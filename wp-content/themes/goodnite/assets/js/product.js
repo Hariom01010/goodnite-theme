@@ -433,32 +433,59 @@
     const techCards = Array.from(techGrid.children);
     techControls.innerHTML = '<button class="products-carousel-arrow products-carousel-prev" type="button" aria-label="Previous technology"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="products-carousel-dots" role="tablist" aria-label="Choose technology"></div><button class="products-carousel-arrow products-carousel-next" type="button" aria-label="Next technology"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>';
     const dots = techControls.querySelector('.products-carousel-dots');
-    techCards.forEach((card, index) => {
-      const dot = document.createElement('button');
-      dot.className = `products-carousel-dot${index === 0 ? ' is-active' : ''}`;
-      dot.type = 'button';
-      dot.setAttribute('aria-label', `Show technology ${index + 1}`);
-      dot.addEventListener('click', () => techGrid.scrollTo({ left: card.offsetLeft, behavior: 'smooth' }));
-      dots.appendChild(dot);
-    });
-    const updateTechDots = () => {
+    let techStops = [];
+    const computeTechStops = () => {
+      const maxScroll = Math.max(0, techGrid.scrollWidth - techGrid.clientWidth);
+      const list = [];
+      if (maxScroll <= 12) return list;
+      techCards.forEach((card) => {
+        const x = Math.min(maxScroll, Math.max(0, Math.round(card.offsetLeft)));
+        if (!list.length || x - list[list.length - 1] > 12) list.push(x);
+      });
+      if (list.length) list[list.length - 1] = maxScroll;
+      return list;
+    };
+    const activeTechIndex = () => {
+      if (!techStops.length) return 0;
+      const maxScroll = Math.max(0, techGrid.scrollWidth - techGrid.clientWidth);
+      if (maxScroll > 0 && techGrid.scrollLeft >= maxScroll - 4) return techStops.length - 1;
       let nearest = 0;
       let distance = Infinity;
-      techCards.forEach((card, index) => {
-        const nextDistance = Math.abs(card.offsetLeft - techGrid.scrollLeft);
+      techStops.forEach((x, index) => {
+        const nextDistance = Math.abs(x - techGrid.scrollLeft);
         if (nextDistance < distance) { distance = nextDistance; nearest = index; }
       });
+      return nearest;
+    };
+    const updateTechDots = () => {
+      const nearest = activeTechIndex();
       Array.from(dots.children).forEach((dot, index) => dot.classList.toggle('is-active', index === nearest));
     };
+    const buildTechDots = () => {
+      techStops = computeTechStops();
+      dots.innerHTML = '';
+      techControls.hidden = techStops.length < 2;
+      techStops.forEach((x, index) => {
+        const dot = document.createElement('button');
+        dot.className = `products-carousel-dot${index === 0 ? ' is-active' : ''}`;
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Show technology ${index + 1}`);
+        dot.addEventListener('click', () => techGrid.scrollTo({ left: x, behavior: 'smooth' }));
+        dots.appendChild(dot);
+      });
+      updateTechDots();
+    };
     const moveTech = (direction) => {
-      const current = techCards.findIndex((card) => Math.abs(card.offsetLeft - techGrid.scrollLeft) < card.offsetWidth * 0.5);
-      const next = Math.max(0, Math.min(techCards.length - 1, current + direction));
-      techGrid.scrollTo({ left: techCards[next].offsetLeft, behavior: 'smooth' });
+      if (!techStops.length) return;
+      const current = activeTechIndex();
+      const next = Math.max(0, Math.min(techStops.length - 1, current + direction));
+      techGrid.scrollTo({ left: techStops[next], behavior: 'smooth' });
     };
     techControls.querySelector('.products-carousel-prev').addEventListener('click', () => moveTech(-1));
     techControls.querySelector('.products-carousel-next').addEventListener('click', () => moveTech(1));
     techGrid.addEventListener('scroll', updateTechDots, { passive: true });
-    updateTechDots();
+    window.addEventListener('resize', buildTechDots, { passive: true });
+    buildTechDots();
   }
 
   const sticky = $('[data-sticky-bar]');
