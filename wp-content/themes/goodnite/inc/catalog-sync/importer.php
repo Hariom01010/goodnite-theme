@@ -209,22 +209,22 @@ function goodnite_catalog_resolve_media_id( string $ref ): int {
 }
 
 /**
- * Import one normalized product bundle (parent variable product + all variations + ACF fields).
+ * Import or update only the parent WooCommerce variable product, attributes, and ACF/SCF fields.
  *
  * @param array<string, mixed> $bundle  Parsed product bundle from schema.php.
  * @param array<string, mixed> $options Import flags: update_existing, coming_soon_status, preserve_media, prune_variations.
- * @return array{ok:bool,action:string,post_id:int,name:string,variations_saved:int,variations_pruned:int,message:string}
+ * @return array{ok:bool,action:string,is_new:bool,post_id:int,name:string,attr_keys:array<int,string>,message:string}
  */
-function goodnite_catalog_import_product( array $bundle, array $options = array() ): array {
+function goodnite_catalog_import_parent( array $bundle, array $options = array() ): array {
 	if ( ! class_exists( 'WC_Product_Variable' ) || ! class_exists( 'WC_Product_Variation' ) ) {
 		return array(
-			'ok'                => false,
-			'action'            => 'error',
-			'post_id'           => 0,
-			'name'              => (string) ( $bundle['name'] ?? '' ),
-			'variations_saved'  => 0,
-			'variations_pruned' => 0,
-			'message'           => 'WooCommerce must be active to import products.',
+			'ok'        => false,
+			'action'    => 'error',
+			'is_new'    => false,
+			'post_id'   => 0,
+			'name'      => (string) ( $bundle['name'] ?? '' ),
+			'attr_keys' => array(),
+			'message'   => 'WooCommerce must be active to import products.',
 		);
 	}
 
@@ -243,13 +243,13 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 
 	if ( $existing_id > 0 && empty( $opts['update_existing'] ) ) {
 		return array(
-			'ok'                => true,
-			'action'            => 'skipped',
-			'post_id'           => $existing_id,
-			'name'              => $bundle['name'],
-			'variations_saved'  => 0,
-			'variations_pruned' => 0,
-			'message'           => 'Skipped existing product (Update Existing disabled).',
+			'ok'        => true,
+			'action'    => 'skipped',
+			'is_new'    => false,
+			'post_id'   => $existing_id,
+			'name'      => (string) $bundle['name'],
+			'attr_keys' => array(),
+			'message'   => 'Skipped existing product (Update Existing disabled).',
 		);
 	}
 
@@ -293,6 +293,7 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 	// Build WooCommerce Product Attributes.
 	$distinct   = $bundle['distinct_options'] ?? array();
 	$attributes = array();
+	$attr_keys  = array();
 	$position   = 0;
 
 	$variation_attr_defs = array(
@@ -309,14 +310,16 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		if ( empty( $options_list ) ) {
 			continue;
 		}
-		$attr = new WC_Product_Attribute();
+		$slug_key = sanitize_title( $attr_name );
+		$attr     = new WC_Product_Attribute();
 		$attr->set_id( 0 );
 		$attr->set_name( $attr_name );
 		$attr->set_options( $options_list );
 		$attr->set_position( $position++ );
 		$attr->set_visible( true );
 		$attr->set_variation( true );
-		$attributes[ sanitize_title( $attr_name ) ] = $attr;
+		$attributes[ $slug_key ] = $attr;
+		$attr_keys[]             = $slug_key;
 	}
 
 	// Add non-variation filter attributes used by Collection page (Comfort, Material, Size).
@@ -384,13 +387,13 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 	$post_id = $wc_product->save();
 	if ( ! $post_id ) {
 		return array(
-			'ok'                => false,
-			'action'            => 'error',
-			'post_id'           => 0,
-			'name'              => $bundle['name'],
-			'variations_saved'  => 0,
-			'variations_pruned' => 0,
-			'message'           => 'WooCommerce failed to save product record.',
+			'ok'        => false,
+			'action'    => 'error',
+			'is_new'    => $is_new,
+			'post_id'   => 0,
+			'name'      => (string) $bundle['name'],
+			'attr_keys' => array(),
+			'message'   => 'WooCommerce failed to save product record.',
 		);
 	}
 
@@ -559,22 +562,51 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		);
 	}
 
-	// Upsert child WooCommerce Variations.
-	$existing_var_ids = $wc_product->get_children();
-	$existing_by_key  = array();
-	foreach ( $existing_var_ids as $vid ) {
-		$vkey = (string) get_post_meta( (int) $vid, '_gn_variation_key', true );
+	return array(
+		'ok'        => true,
+		'action'    => $is_new ? 'created' : 'updated',
+		'is_new'    => $is_new,
+		'post_id'   => $post_id,
+		'name'      => (string) $bundle['name'],
+		'attr_keys' => $attr_keys,
+		'message'   => sprintf( 'Saved parent "%s".', $bundle['name'] ),
+	);
+}
+
+/**
+ * Build an existing variation key -> post ID map for a variable product.
+ *
+ * @param int $post_id Parent product post ID.
+ * @return array<string, int>
+ */
+function goodnite_catalog_existing_variations_map( int $post_id ): array {
+	global $wpdb;
+
+	$existing_by_key = array();
+	$rows            = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT p.ID, pm.meta_value AS vkey
+			 FROM {$wpdb->posts} p
+			 LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_gn_variation_key')
+			 WHERE p.post_parent = %d AND p.post_type = 'product_variation'",
+			$post_id
+		)
+	);
+
+	foreach ( (array) $rows as $row ) {
+		$vid  = (int) $row->ID;
+		$vkey = trim( (string) ( $row->vkey ?? '' ) );
 		if ( '' !== $vkey ) {
-			$existing_by_key[ $vkey ] = (int) $vid;
+			$existing_by_key[ $vkey ] = $vid;
 		} else {
-			$v_obj = wc_get_product( (int) $vid );
+			$v_obj = wc_get_product( $vid );
 			if ( $v_obj instanceof WC_Product_Variation ) {
-				$va = $v_obj->get_attributes();
+				$va           = $v_obj->get_attributes();
 				$fallback_key = strtolower(
 					implode(
 						'|',
 						array(
-							(string) get_post_meta( (int) $vid, '_gn_size_id', true ),
+							(string) get_post_meta( $vid, '_gn_size_id', true ),
 							(string) ( $va['bed-type'] ?? '' ),
 							(string) ( $va['height'] ?? '' ),
 							(string) ( $va['pillow-top'] ?? 'Without Pillow Top' ),
@@ -583,21 +615,59 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 						)
 					)
 				);
-				$existing_by_key[ $fallback_key ] = (int) $vid;
+				$existing_by_key[ $fallback_key ] = $vid;
 			}
 		}
 	}
 
-	$dim_unit   = get_option( 'woocommerce_dimension_unit', 'cm' );
-	$unit_mult  = ( 'in' === $dim_unit ) ? 1.0 : 2.54;
-	$seen_ids   = array();
-	$saved_vars = 0;
+	return $existing_by_key;
+}
+
+/**
+ * Upsert a slice (batch) of WooCommerce variations for a parent variable product.
+ *
+ * Keeping batches small (e.g. 20 variations per HTTP request) prevents PHP/LiteSpeed timeouts on shared cPanel hosts.
+ *
+ * @param int                  $post_id   Parent product ID.
+ * @param array<string, mixed> $bundle    Parsed product bundle.
+ * @param int                  $offset    Zero-based variation start offset.
+ * @param int                  $limit     Maximum variations to save (-1 for all).
+ * @param array<int, string>   $attr_keys Variation attribute keys present on parent.
+ * @return array{ok:bool,saved:int,seen_ids:array<int,int>,next_offset:int,total:int}
+ */
+function goodnite_catalog_import_variations_batch( int $post_id, array $bundle, int $offset = 0, int $limit = 20, array $attr_keys = array() ): array {
+	if ( function_exists( 'wc_set_time_limit' ) ) {
+		wc_set_time_limit( 0 );
+	} elseif ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 0 );
+	}
+
+	$all_vars = array_values( (array) ( $bundle['variations'] ?? array() ) );
+	$total    = count( $all_vars );
+	$slice    = ( $limit > 0 ) ? array_slice( $all_vars, $offset, $limit, true ) : $all_vars;
+
+	if ( empty( $attr_keys ) ) {
+		$wc_parent = wc_get_product( $post_id );
+		if ( $wc_parent instanceof WC_Product ) {
+			foreach ( $wc_parent->get_attributes() as $k => $attr ) {
+				if ( is_object( $attr ) && method_exists( $attr, 'get_variation' ) && $attr->get_variation() ) {
+					$attr_keys[] = (string) $k;
+				}
+			}
+		}
+	}
+	$attr_lookup     = array_flip( $attr_keys );
+	$existing_by_key = goodnite_catalog_existing_variations_map( $post_id );
+	$dim_unit        = get_option( 'woocommerce_dimension_unit', 'cm' );
+	$unit_mult       = ( 'in' === $dim_unit ) ? 1.0 : 2.54;
+	$seen_ids        = array();
+	$saved_vars      = 0;
 
 	if ( function_exists( 'wp_defer_term_counting' ) ) {
 		wp_defer_term_counting( true );
 	}
 
-	foreach ( (array) $bundle['variations'] as $menu_order => $v ) {
+	foreach ( $slice as $menu_order => $v ) {
 		$vkey      = (string) $v['key'];
 		$var_id    = $existing_by_key[ $vkey ] ?? 0;
 		$variation = $var_id > 0 ? wc_get_product( $var_id ) : new WC_Product_Variation();
@@ -606,22 +676,22 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		}
 
 		$var_attrs = array();
-		if ( isset( $attributes['bed-type'] ) ) {
+		if ( isset( $attr_lookup['bed-type'] ) ) {
 			$var_attrs['bed-type'] = (string) $v['bed_type'];
 		}
-		if ( isset( $attributes['dimension'] ) ) {
+		if ( isset( $attr_lookup['dimension'] ) ) {
 			$var_attrs['dimension'] = (string) $v['dimension'];
 		}
-		if ( isset( $attributes['height'] ) ) {
+		if ( isset( $attr_lookup['height'] ) ) {
 			$var_attrs['height'] = (string) $v['height'];
 		}
-		if ( isset( $attributes['pillow-top'] ) ) {
+		if ( isset( $attr_lookup['pillow-top'] ) ) {
 			$var_attrs['pillow-top'] = (string) $v['pillow_top'];
 		}
-		if ( isset( $attributes['firmness-option'] ) ) {
+		if ( isset( $attr_lookup['firmness-option'] ) ) {
 			$var_attrs['firmness-option'] = (string) $v['firmness'];
 		}
-		if ( isset( $attributes['colour'] ) ) {
+		if ( isset( $attr_lookup['colour'] ) ) {
 			$var_attrs['colour'] = (string) $v['colour'];
 		}
 
@@ -662,11 +732,47 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		}
 	}
 
-	// Optionally prune stale variations removed from the spreadsheet.
+	if ( function_exists( 'wp_defer_term_counting' ) ) {
+		wp_defer_term_counting( false );
+	}
+
+	$next_offset = $limit > 0 ? min( $total, $offset + $limit ) : $total;
+
+	return array(
+		'ok'          => true,
+		'saved'       => $saved_vars,
+		'seen_ids'    => $seen_ids,
+		'next_offset' => $next_offset,
+		'total'       => $total,
+	);
+}
+
+/**
+ * Prune stale variations and sync variable product cache after all variation batches complete.
+ *
+ * @param int                  $post_id    Parent product post ID.
+ * @param array<string, mixed> $bundle     Product bundle.
+ * @param array<int, int>      $seen_ids   Variation IDs saved during this import.
+ * @param bool                 $is_new     Whether parent was newly created.
+ * @param int                  $total_saved Total variations saved.
+ * @param array<string, mixed> $options    Import options.
+ * @return array{ok:bool,action:string,post_id:int,name:string,variations_saved:int,variations_pruned:int,message:string}
+ */
+function goodnite_catalog_sync_imported_product( int $post_id, array $bundle, array $seen_ids, bool $is_new, int $total_saved, array $options = array() ): array {
+	global $wpdb;
+
+	$opts   = wp_parse_args( $options, array( 'prune_variations' => true ) );
 	$pruned = 0;
+
 	if ( ! empty( $opts['prune_variations'] ) ) {
-		$seen_lookup = array_flip( $seen_ids );
-		foreach ( $existing_var_ids as $old_vid ) {
+		$existing_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_parent = %d AND post_type = 'product_variation'",
+				$post_id
+			)
+		);
+		$seen_lookup = array_flip( array_map( 'intval', $seen_ids ) );
+		foreach ( (array) $existing_ids as $old_vid ) {
 			if ( ! isset( $seen_lookup[ (int) $old_vid ] ) ) {
 				$old_obj = wc_get_product( (int) $old_vid );
 				if ( $old_obj ) {
@@ -677,11 +783,6 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		}
 	}
 
-	if ( function_exists( 'wp_defer_term_counting' ) ) {
-		wp_defer_term_counting( false );
-	}
-
-	// Sync variable product price range cache & clear transients.
 	WC_Product_Variable::sync( $post_id );
 	wc_delete_product_transients( $post_id );
 
@@ -689,16 +790,55 @@ function goodnite_catalog_import_product( array $bundle, array $options = array(
 		'ok'                => true,
 		'action'            => $is_new ? 'created' : 'updated',
 		'post_id'           => $post_id,
-		'name'              => $bundle['name'],
-		'variations_saved'  => $saved_vars,
+		'name'              => (string) $bundle['name'],
+		'variations_saved'  => $total_saved,
 		'variations_pruned' => $pruned,
 		'message'           => sprintf(
 			'%s "%s" (%d variations%s).',
 			$is_new ? 'Created' : 'Updated',
 			$bundle['name'],
-			$saved_vars,
+			$total_saved,
 			$pruned > 0 ? ", removed {$pruned} old" : ''
 		),
+	);
+}
+
+/**
+ * Import one full product bundle synchronously (convenience wrapper).
+ *
+ * @param array<string, mixed> $bundle  Parsed product bundle from schema.php.
+ * @param array<string, mixed> $options Import flags.
+ * @return array{ok:bool,action:string,post_id:int,name:string,variations_saved:int,variations_pruned:int,message:string}
+ */
+function goodnite_catalog_import_product( array $bundle, array $options = array() ): array {
+	$parent = goodnite_catalog_import_parent( $bundle, $options );
+	if ( empty( $parent['ok'] ) || 'skipped' === $parent['action'] ) {
+		return array(
+			'ok'                => (bool) ( $parent['ok'] ?? false ),
+			'action'            => (string) ( $parent['action'] ?? 'error' ),
+			'post_id'           => (int) ( $parent['post_id'] ?? 0 ),
+			'name'              => (string) ( $parent['name'] ?? '' ),
+			'variations_saved'  => 0,
+			'variations_pruned' => 0,
+			'message'           => (string) ( $parent['message'] ?? '' ),
+		);
+	}
+
+	$batch = goodnite_catalog_import_variations_batch(
+		(int) $parent['post_id'],
+		$bundle,
+		0,
+		-1,
+		(array) ( $parent['attr_keys'] ?? array() )
+	);
+
+	return goodnite_catalog_sync_imported_product(
+		(int) $parent['post_id'],
+		$bundle,
+		(array) ( $batch['seen_ids'] ?? array() ),
+		! empty( $parent['is_new'] ),
+		(int) ( $batch['saved'] ?? 0 ),
+		$options
 	);
 }
 

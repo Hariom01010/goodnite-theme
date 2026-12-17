@@ -174,6 +174,7 @@ function goodnite_catalog_ajax_import_step(): void {
 
 	$token = preg_replace( '/[^a-zA-Z0-9]/', '', (string) ( $_POST['token'] ?? '' ) );
 	$step  = sanitize_text_field( (string) ( $_POST['step'] ?? '' ) );
+	$mode  = sanitize_key( (string) ( $_POST['mode'] ?? '' ) );
 	$dir   = goodnite_catalog_staging_dir();
 
 	if ( '' === $token || ! $dir ) {
@@ -190,15 +191,15 @@ function goodnite_catalog_ajax_import_step(): void {
 		wp_send_json_error( array( 'message' => 'Invalid staging session.' ), 403 );
 	}
 
-	if ( 'finalize' === $step ) {
-		$imported_ids = array_values( array_filter( array_map( 'intval', (array) ( $payload['imported'] ?? array() ) ) ) );
+	if ( 'finalize' === $step || 'finalize' === $mode ) {
+		$imported_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) ( $payload['imported'] ?? array() ) ) ) ) );
 		$linked       = goodnite_catalog_resolve_recommendations( $imported_ids );
 		@unlink( $file );
 		wp_send_json_success(
 			array(
 				'done'    => true,
 				'linked'  => $linked,
-				'message' => sprintf( 'Import complete! Linked recommendations on %d products and cleaned up temporary files.', $linked ),
+				'message' => sprintf( 'Import complete! %d products synced (linked recommendations on %d).', count( $imported_ids ), $linked ),
 			)
 		);
 	}
@@ -209,11 +210,98 @@ function goodnite_catalog_ajax_import_step(): void {
 		wp_send_json_error( array( 'message' => 'Product index out of range.' ), 400 );
 	}
 
-	$result = goodnite_catalog_import_product( $products[ $index ], (array) ( $payload['options'] ?? array() ) );
+	$bundle  = $products[ $index ];
+	$options = (array) ( $payload['options'] ?? array() );
+
+	if ( 'parent' === $mode ) {
+		$parent = goodnite_catalog_import_parent( $bundle, $options );
+		if ( empty( $parent['ok'] ) ) {
+			wp_send_json_error( array( 'message' => (string) ( $parent['message'] ?? 'Parent import failed.' ) ), 500 );
+		}
+		if ( 'skipped' === $parent['action'] ) {
+			wp_send_json_success(
+				array(
+					'skipped'          => true,
+					'post_id'          => (int) $parent['post_id'],
+					'total_variations' => 0,
+					'message'          => (string) $parent['message'],
+				)
+			);
+		}
+		$payload['product_state'][ $index ] = array(
+			'post_id'   => (int) $parent['post_id'],
+			'is_new'    => ! empty( $parent['is_new'] ),
+			'attr_keys' => (array) ( $parent['attr_keys'] ?? array() ),
+			'seen_ids'  => array(),
+			'saved'     => 0,
+		);
+		file_put_contents( $file, wp_json_encode( $payload ) );
+		wp_send_json_success(
+			array(
+				'skipped'          => false,
+				'post_id'          => (int) $parent['post_id'],
+				'is_new'           => ! empty( $parent['is_new'] ),
+				'total_variations' => count( (array) ( $bundle['variations'] ?? array() ) ),
+			)
+		);
+	}
+
+	if ( 'variations' === $mode ) {
+		$state = $payload['product_state'][ $index ] ?? null;
+		if ( ! is_array( $state ) || empty( $state['post_id'] ) ) {
+			wp_send_json_error( array( 'message' => 'Parent state missing for variation batch.' ), 400 );
+		}
+		$offset = max( 0, (int) ( $_POST['offset'] ?? 0 ) );
+		$limit  = max( 1, min( 50, (int) ( $_POST['limit'] ?? 20 ) ) );
+
+		$batch = goodnite_catalog_import_variations_batch(
+			(int) $state['post_id'],
+			$bundle,
+			$offset,
+			$limit,
+			(array) ( $state['attr_keys'] ?? array() )
+		);
+		$state['seen_ids'] = array_values(
+			array_unique(
+				array_merge(
+					array_map( 'intval', (array) ( $state['seen_ids'] ?? array() ) ),
+					array_map( 'intval', (array) ( $batch['seen_ids'] ?? array() ) )
+				)
+			)
+		);
+		$state['saved']                     = (int) ( $state['saved'] ?? 0 ) + (int) ( $batch['saved'] ?? 0 );
+		$payload['product_state'][ $index ] = $state;
+		file_put_contents( $file, wp_json_encode( $payload ) );
+
+		wp_send_json_success( $batch );
+	}
+
+	if ( 'sync' === $mode ) {
+		$state = $payload['product_state'][ $index ] ?? null;
+		if ( ! is_array( $state ) || empty( $state['post_id'] ) ) {
+			wp_send_json_error( array( 'message' => 'Parent state missing for sync.' ), 400 );
+		}
+		$result = goodnite_catalog_sync_imported_product(
+			(int) $state['post_id'],
+			$bundle,
+			(array) ( $state['seen_ids'] ?? array() ),
+			! empty( $state['is_new'] ),
+			(int) ( $state['saved'] ?? 0 ),
+			$options
+		);
+		$payload['imported'][] = (int) $state['post_id'];
+		$result['edit_url']    = get_edit_post_link( (int) $state['post_id'], 'raw' );
+		$result['view_url']    = get_permalink( (int) $state['post_id'] );
+		file_put_contents( $file, wp_json_encode( $payload ) );
+		wp_send_json_success( $result );
+	}
+
+	// Legacy single-step fallback.
+	$result = goodnite_catalog_import_product( $bundle, $options );
 	if ( ! empty( $result['post_id'] ) ) {
-		$payload['imported'][]       = (int) $result['post_id'];
-		$result['edit_url']          = get_edit_post_link( (int) $result['post_id'], 'raw' );
-		$result['view_url']          = get_permalink( (int) $result['post_id'] );
+		$payload['imported'][] = (int) $result['post_id'];
+		$result['edit_url']    = get_edit_post_link( (int) $result['post_id'], 'raw' );
+		$result['view_url']    = get_permalink( (int) $result['post_id'] );
 		file_put_contents( $file, wp_json_encode( $payload ) );
 	}
 
@@ -396,18 +484,53 @@ function goodnite_catalog_render_admin_page(): void {
 					</p>
 
 					<?php if ( ! empty( $warnings ) ) : ?>
-						<div class="notice notice-warning inline" style="margin:12px 0;padding:10px 14px;">
-							<p><strong><?php esc_html_e( 'Validation Notices (Safe to Import):', 'goodnite' ); ?></strong></p>
-							<ul style="list-style:disc;margin-left:20px;">
-								<?php foreach ( array_slice( $warnings, 0, 20 ) as $warn ) : ?>
-									<li><?php echo esc_html( (string) $warn ); ?></li>
-								<?php endforeach; ?>
-								<?php if ( count( $warnings ) > 20 ) : ?>
-									<li><?php echo esc_html( sprintf( __( '…and %d more notices.', 'goodnite' ), count( $warnings ) - 20 ) ); ?></li>
-								<?php endif; ?>
-							</ul>
+						<?php
+						$placeholder_notices = array();
+						$other_warnings      = array();
+						foreach ( $warnings as $warn ) {
+							if ( false !== strpos( (string) $warn, '"Needs confirmation"' ) ) {
+								$placeholder_notices[] = (string) $warn;
+							} else {
+								$other_warnings[] = (string) $warn;
+							}
+						}
+						?>
+						<div class="notice notice-info inline" style="margin:12px 0;padding:10px 14px;">
+							<?php if ( ! empty( $placeholder_notices ) ) : ?>
+								<p style="margin:0 0 6px;">
+									<strong><?php esc_html_e( 'Safe Placeholder Handling:', 'goodnite' ); ?></strong>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %d: number of products */
+											__( '%d products contain "Needs confirmation" placeholders (Tax Note, Care Instructions, Shipping/Return Policy, Recommended Products) — existing site copy and theme defaults will stay intact.', 'goodnite' ),
+											count( $placeholder_notices )
+										)
+									);
+									?>
+								</p>
+							<?php endif; ?>
+							<?php if ( ! empty( $other_warnings ) ) : ?>
+								<ul style="list-style:disc;margin:6px 0 0 20px;">
+									<?php foreach ( array_slice( $other_warnings, 0, 15 ) as $warn ) : ?>
+										<li><?php echo esc_html( $warn ); ?></li>
+									<?php endforeach; ?>
+									<?php if ( count( $other_warnings ) > 15 ) : ?>
+										<li><?php echo esc_html( sprintf( __( '…and %d more notices.', 'goodnite' ), count( $other_warnings ) - 15 ) ); ?></li>
+									<?php endif; ?>
+								</ul>
+							<?php endif; ?>
 						</div>
 					<?php endif; ?>
+
+					<p style="display:flex;gap:12px;align-items:center;margin:14px 0;">
+						<button type="button" class="button button-primary button-large" data-run-import>
+							<?php esc_html_e( 'Run Import Now', 'goodnite' ); ?>
+						</button>
+						<a href="<?php echo esc_url( $base_url ); ?>" class="button button-secondary">
+							<?php esc_html_e( 'Cancel / Upload Different File', 'goodnite' ); ?>
+						</a>
+					</p>
 
 					<table class="widefat striped" style="margin:16px 0;">
 						<thead>
@@ -474,7 +597,7 @@ function goodnite_catalog_render_admin_page(): void {
 					</div>
 
 					<p style="display:flex;gap:12px;align-items:center;">
-						<button type="button" id="gn-run-import-btn" class="button button-primary button-large">
+						<button type="button" id="gn-run-import-btn" class="button button-primary button-large" data-run-import>
 							<?php esc_html_e( 'Run Import Now', 'goodnite' ); ?>
 						</button>
 						<a href="<?php echo esc_url( $base_url ); ?>" class="button button-secondary">
@@ -485,61 +608,135 @@ function goodnite_catalog_render_admin_page(): void {
 
 				<script>
 				(() => {
-					const btn = document.getElementById('gn-run-import-btn');
-					if (!btn) return;
-					const total = <?php echo (int) count( $products ); ?>;
-					const names = <?php echo wp_json_encode( array_column( $products, 'name' ) ); ?>;
+					const buttons = Array.from(document.querySelectorAll('[data-run-import]'));
+					if (!buttons.length) return;
+					const productsMeta = <?php
+					echo wp_json_encode(
+						array_map(
+							static fn( array $p ): array => array(
+								'name'  => (string) $p['name'],
+								'count' => (int) ( $p['variation_count'] ?? 0 ),
+							),
+							$products
+						)
+					);
+					?>;
 					const token = <?php echo wp_json_encode( $token ); ?>;
 					const nonce = <?php echo wp_json_encode( $ajax_nonce ); ?>;
+					const batchSize = 20;
 					const progressWrap = document.getElementById('gn-sync-progress');
 					const bar = document.getElementById('gn-sync-bar');
 					const statusEl = document.getElementById('gn-sync-status');
 					const logEl = document.getElementById('gn-sync-log');
 
-					async function postStep(step) {
-						const body = new URLSearchParams({
-							action: 'goodnite_catalog_import_step',
-							nonce: nonce,
-							token: token,
-							step: String(step)
-						});
-						const res = await fetch(ajaxurl, { method: 'POST', body });
-						return res.json();
+					const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+					async function postStep(params, retries = 2) {
+						let lastErr = 'Unknown error';
+						for (let attempt = 0; attempt <= retries; attempt++) {
+							try {
+								const body = new URLSearchParams(Object.assign({
+									action: 'goodnite_catalog_import_step',
+									nonce: nonce,
+									token: token
+								}, params));
+								const res = await fetch(ajaxurl, { method: 'POST', body });
+								if (!res.ok) {
+									const text = await res.text().catch(() => '');
+									lastErr = `HTTP ${res.status}${text ? ': ' + text.slice(0, 120) : ''}`;
+									if (attempt < retries) { await sleep(1200 * (attempt + 1)); continue; }
+									return { success: false, data: { message: lastErr } };
+								}
+								return await res.json();
+							} catch (err) {
+								lastErr = (err && err.message) ? err.message : 'Network or server timeout';
+								if (attempt < retries) { await sleep(1200 * (attempt + 1)); continue; }
+								return { success: false, data: { message: lastErr } };
+							}
+						}
+						return { success: false, data: { message: lastErr } };
 					}
 
-					btn.addEventListener('click', async () => {
-						btn.disabled = true;
+					async function runImport() {
+						buttons.forEach((b) => { b.disabled = true; });
 						progressWrap.style.display = 'block';
+						progressWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 						logEl.innerHTML = '';
 
-						for (let i = 0; i < total; i++) {
-							statusEl.textContent = `Importing ${names[i]} (${i + 1} of ${total})… Please keep this tab open.`;
-							bar.style.width = `${Math.round((i / (total + 1)) * 100)}%`;
+						const totalChunks = productsMeta.reduce((sum, p) => sum + 2 + Math.max(1, Math.ceil(p.count / batchSize)), 1);
+						let doneChunks = 0;
+						const updateBar = () => {
+							bar.style.width = `${Math.min(99, Math.round((doneChunks / totalChunks) * 100))}%`;
+						};
 
-							try {
-								const json = await postStep(i);
+						for (let i = 0; i < productsMeta.length; i++) {
+							const pm = productsMeta[i];
+							statusEl.textContent = `Importing ${pm.name} (${i + 1} of ${productsMeta.length}) — creating product record…`;
+							updateBar();
+
+							const parentRes = await postStep({ step: i, mode: 'parent' });
+							doneChunks++;
+							updateBar();
+
+							if (!parentRes.success || !parentRes.data) {
 								const li = document.createElement('li');
-								if (json.success && json.data) {
-									const d = json.data;
-									li.innerHTML = `<strong>✓</strong> ${d.message || names[i]} ` +
+								li.innerHTML = `<strong style="color:#b32d2e;">✗</strong> ${pm.name}: ${(parentRes.data && parentRes.data.message) || 'Failed creating parent product'}`;
+								logEl.appendChild(li);
+								continue;
+							}
+							if (parentRes.data.skipped) {
+								const li = document.createElement('li');
+								li.innerHTML = `<strong>—</strong> ${parentRes.data.message}`;
+								logEl.appendChild(li);
+								continue;
+							}
+
+							const totalVars = Number(parentRes.data.total_variations || pm.count || 0);
+							let batchFailed = false;
+							for (let offset = 0; offset < totalVars; offset += batchSize) {
+								const end = Math.min(totalVars, offset + batchSize);
+								statusEl.textContent = `Importing ${pm.name} (${i + 1} of ${productsMeta.length}) — sizes ${offset + 1}–${end} of ${totalVars}…`;
+								const varRes = await postStep({ step: i, mode: 'variations', offset, limit: batchSize });
+								doneChunks++;
+								updateBar();
+
+								if (!varRes.success) {
+									batchFailed = true;
+									const li = document.createElement('li');
+									li.innerHTML = `<strong style="color:#b32d2e;">✗</strong> ${pm.name} (batch ${offset + 1}–${end}): ${(varRes.data && varRes.data.message) || 'Variation batch failed'}`;
+									logEl.appendChild(li);
+									break;
+								}
+								await sleep(120);
+							}
+
+							if (!batchFailed) {
+								statusEl.textContent = `Finalizing ${pm.name} (${i + 1} of ${productsMeta.length})…`;
+								const syncRes = await postStep({ step: i, mode: 'sync' });
+								doneChunks++;
+								updateBar();
+
+								const li = document.createElement('li');
+								if (syncRes.success && syncRes.data) {
+									const d = syncRes.data;
+									li.innerHTML = `<strong>✓</strong> ${d.message || pm.name} ` +
 										(d.view_url ? ` <a href="${d.view_url}" target="_blank">View</a>` : '') +
 										(d.edit_url ? ` · <a href="${d.edit_url}" target="_blank">Edit</a>` : '');
 								} else {
-									li.innerHTML = `<strong style="color:#b32d2e;">✗</strong> ${names[i]}: ${(json.data && json.data.message) || 'Import error'}`;
+									li.innerHTML = `<strong style="color:#b32d2e;">✗</strong> ${pm.name}: ${(syncRes.data && syncRes.data.message) || 'Sync failed'}`;
 								}
 								logEl.appendChild(li);
-							} catch (err) {
-								const li = document.createElement('li');
-								li.innerHTML = `<strong style="color:#b32d2e;">✗</strong> ${names[i]}: Network or server error.`;
-								logEl.appendChild(li);
 							}
+							await sleep(150);
 						}
 
 						statusEl.textContent = 'Linking recommended products…';
-						const fin = await postStep('finalize');
+						const fin = await postStep({ step: 'finalize', mode: 'finalize' });
 						bar.style.width = '100%';
 						statusEl.textContent = (fin.success && fin.data && fin.data.message) ? fin.data.message : 'Import complete!';
-					});
+					}
+
+					buttons.forEach((b) => b.addEventListener('click', runImport));
 				})();
 				</script>
 			<?php else : ?>

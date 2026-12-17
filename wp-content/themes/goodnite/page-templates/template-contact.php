@@ -98,7 +98,7 @@ while ( have_posts() ) :
 
 	// 4. Resolve Sidebar Details.
 	$details_title = __( 'Let’s talk about better sleep.', 'goodnite' );
-	$details_intro = __( 'Our team is here to help with product guidance, orders and support.', 'goodnite' );
+	$details_intro = __( 'Our team is here to help with product guidance and support.', 'goodnite' );
 
 	if ( function_exists( 'get_field' ) ) {
 		$custom_details_title = (string) get_field( 'contact_details_title' );
@@ -142,21 +142,10 @@ while ( have_posts() ) :
 				'label' => __( 'Operating hours', 'goodnite' ),
 				'value' => __( "Monday to Saturday\n9:30 AM – 6:30 PM", 'goodnite' ),
 			),
-			array(
-				'label' => __( 'Response time', 'goodnite' ),
-				'value' => __( 'Within 1–2 business days', 'goodnite' ),
-			),
 		);
 	}
 
 	// 6. Resolve Social Links.
-	$social_heading = __( 'Follow Goodnite', 'goodnite' );
-	if ( function_exists( 'get_field' ) ) {
-		$custom_social_heading = (string) get_field( 'contact_social_heading' );
-		if ( '' !== trim( $custom_social_heading ) ) {
-			$social_heading = $custom_social_heading;
-		}
-	}
 
 	$social_links = array();
 	if ( function_exists( 'have_rows' ) && have_rows( 'contact_social_links' ) ) {
@@ -193,6 +182,7 @@ while ( have_posts() ) :
 	// Check for standard POST submission query params.
 	$has_post_error   = isset( $_GET['contact_status'] ) && 'error' === $_GET['contact_status'];
 	$has_post_success = isset( $_GET['contact_status'] ) && 'success' === $_GET['contact_status'];
+	$privacy_url      = get_privacy_policy_url() ? get_privacy_policy_url() : goodnite_url( '/privacy' );
 	?>
 
 	<main id="main-content" class="contact-page">
@@ -246,6 +236,26 @@ while ( have_posts() ) :
 							<textarea name="message" rows="5" required></textarea>
 						</label>
 
+						<label class="contact-form__consent">
+							<input type="checkbox" name="consent" value="1" required>
+							<span>
+								<?php
+								printf(
+									/* translators: %s: Privacy Policy link */
+									wp_kses(
+										__( 'I agree to Goodnite contacting me by phone, WhatsApp or email about my enquiry, as described in the <a href="%s">Privacy Policy</a>.', 'goodnite' ),
+										array(
+											'a' => array(
+												'href' => array(),
+											),
+										)
+									),
+									esc_url( $privacy_url )
+								);
+								?>
+							</span>
+						</label>
+
 						<p class="contact-form__error" data-contact-error role="alert" <?php echo $has_post_error ? '' : 'hidden'; ?>>
 							<?php esc_html_e( 'Please complete all fields with valid details.', 'goodnite' ); ?>
 						</p>
@@ -275,7 +285,6 @@ while ( have_posts() ) :
 
 					<?php if ( ! empty( $social_links ) ) : ?>
 						<div class="contact-social">
-							<span><?php echo esc_html( $social_heading ); ?></span>
 							<div>
 								<?php foreach ( $social_links as $link ) : ?>
 									<a href="<?php echo esc_url( $link['url'] ); ?>" aria-label="<?php echo esc_attr( $link['label'] ); ?>" target="_blank" rel="noopener noreferrer">

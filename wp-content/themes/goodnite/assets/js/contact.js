@@ -27,12 +27,14 @@
     const phoneVal = form.elements.phone ? form.elements.phone.value.replace(/\D/g, "") : "";
     const emailVal = form.elements.email ? form.elements.email.value.trim() : "";
     const messageVal = form.elements.message ? form.elements.message.value.trim() : "";
+    const consentField = form.elements.consent || null;
+    const consentChecked = !consentField || consentField.checked;
 
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
     const phoneValid = phoneVal.length >= 10;
     const requiredFilled = Boolean(nameVal && emailVal && messageVal && phoneVal);
 
-    const isValid = requiredFilled && emailValid && phoneValid;
+    const isValid = requiredFilled && emailValid && phoneValid && consentChecked;
 
     if (!isValid) {
       if (error) {
@@ -42,6 +44,8 @@
           error.textContent = "Please enter a valid email address.";
         } else if (!phoneValid) {
           error.textContent = "Please enter a valid mobile number with at least 10 digits.";
+        } else if (!consentChecked) {
+          error.textContent = "Please agree to be contacted by Goodnite about your enquiry.";
         } else {
           error.textContent = "Please complete all fields with valid details.";
         }
@@ -50,8 +54,8 @@
       if (success) success.hidden = true;
 
       // Focus first empty or invalid field.
-      const firstInvalid = fields.find((f) => !f.value.trim()) ||
-        (!emailValid ? form.elements.email : (!phoneValid ? form.elements.phone : null));
+      const firstInvalid = fields.find((f) => f.type !== "checkbox" && !f.value.trim()) ||
+        (!emailValid ? form.elements.email : (!phoneValid ? form.elements.phone : (!consentChecked ? consentField : null)));
       if (firstInvalid && typeof firstInvalid.focus === "function") {
         firstInvalid.focus();
       }

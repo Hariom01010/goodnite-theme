@@ -154,7 +154,7 @@
 	font-weight: 500;
 }
 
-.contact-form input,
+.contact-form input:not([type="checkbox"]),
 .contact-form select,
 .contact-form textarea {
 	width: 100%;
@@ -169,7 +169,7 @@
 	box-sizing: border-box;
 }
 
-.contact-form input,
+.contact-form input:not([type="checkbox"]),
 .contact-form select {
 	min-height: 50px;
 }
@@ -178,11 +178,37 @@
 	resize: vertical;
 }
 
-.contact-form input:focus,
+.contact-form input:not([type="checkbox"]):focus,
 .contact-form select:focus,
 .contact-form textarea:focus {
 	border-color: var(--brand-red);
 	box-shadow: 0 0 0 2px rgba(217, 0, 0, 0.12);
+}
+
+.contact-form .contact-form__consent {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	color: var(--text-secondary);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.contact-form__consent input[type="checkbox"] {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	margin: 2px 0 0;
+	accent-color: var(--brand-red);
+	cursor: pointer;
+}
+
+.contact-form__consent a {
+	color: var(--brand-red);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .contact-submit {

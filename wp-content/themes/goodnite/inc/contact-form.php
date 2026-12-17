@@ -77,12 +77,22 @@ function goodnite_ajax_submit_contact(): void {
 	$phone   = sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) );
 	$email   = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
 	$message = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
+	$consent = ! empty( $_POST['consent'] );
 
 	// 4. Validate fields.
 	if ( '' === $name || '' === $phone || '' === $email || '' === $message ) {
 		wp_send_json_error(
 			array(
 				'message' => __( 'Please fill in all required fields.', 'goodnite' ),
+			),
+			422
+		);
+	}
+
+	if ( ! $consent ) {
+		wp_send_json_error(
+			array(
+				'message' => __( 'Please agree to be contacted by Goodnite about your enquiry.', 'goodnite' ),
 			),
 			422
 		);
@@ -169,6 +179,7 @@ function goodnite_post_submit_contact(): void {
 	$phone   = sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) );
 	$email   = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
 	$message = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
+	$consent = ! empty( $_POST['consent'] );
 
 	$referer = wp_get_referer();
 	if ( ! $referer ) {
@@ -177,7 +188,7 @@ function goodnite_post_submit_contact(): void {
 
 	// 4. Validate fields.
 	$phone_digits = (string) preg_replace( '/\D/', '', $phone );
-	if ( '' === $name || '' === $phone || '' === $email || '' === $message || ! is_email( $email ) || strlen( $phone_digits ) < 10 ) {
+	if ( '' === $name || '' === $phone || '' === $email || '' === $message || ! is_email( $email ) || strlen( $phone_digits ) < 10 || ! $consent ) {
 		$redirect_url = add_query_arg( 'contact_status', 'error', $referer );
 		wp_safe_redirect( $redirect_url );
 		exit;

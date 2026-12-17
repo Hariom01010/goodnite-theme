@@ -66,7 +66,7 @@
             "name": "contact_details_intro",
             "type": "textarea",
             "rows": 2,
-            "default_value": "Our team is here to help with product guidance, orders and support."
+            "default_value": "Our team is here to help with product guidance and support."
         },
         {
             "key": "field_contact_details_items",
@@ -98,7 +98,7 @@
             "label": "Social Heading",
             "name": "contact_social_heading",
             "type": "text",
-            "default_value": "Follow Goodnite"
+            "default_value": ""
         },
         {
             "key": "field_contact_social_links",
