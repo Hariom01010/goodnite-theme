@@ -593,10 +593,21 @@ function goodnite_get_product_data( ?int $post_id = null ): array {
 							$terms    = get_the_terms( $rec_id, 'product_cat' );
 							$col_name = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->name : 'Collection';
 							$thumb_id = get_post_thumbnail_id( $rec_id );
-							$img_url  = $thumb_id ? ( wp_get_attachment_image_url( $thumb_id, 'medium' ) ?: '' ) : '';
+							$img_url  = $thumb_id ? ( wp_get_attachment_image_url( $thumb_id, 'large' ) ?: '' ) : '';
+							$rec_wc   = function_exists( 'wc_get_product' ) ? wc_get_product( $rec_id ) : null;
+							$rec_tech = trim( (string) get_post_meta( $rec_id, '_gn_card_technology', true ) );
+							$rec_p    = '';
+							if ( $rec_wc ) {
+								$raw_rp = $rec_wc->is_type( 'variable' ) ? $rec_wc->get_variation_price( 'min', true ) : $rec_wc->get_price();
+								if ( is_numeric( $raw_rp ) && (float) $raw_rp > 0 ) {
+									$rec_p = gn_money( (int) round( (float) $raw_rp ) );
+								}
+							}
 							$parsed_recs[] = array(
 								'name'       => get_the_title( $rec_id ),
 								'collection' => $col_name,
+								'technology' => $rec_tech,
+								'price'      => $rec_p,
 								'url'        => get_permalink( $rec_id ),
 								'image'      => $img_url,
 								'alt'        => get_the_title( $rec_id ),

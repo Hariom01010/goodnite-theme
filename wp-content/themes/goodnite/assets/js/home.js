@@ -568,8 +568,8 @@
       var info=document.createElement('div');info.className='product-info';
       if(collection){var overlay=document.createElement('span');overlay.className='product-collection-overlay';overlay.textContent=collection.textContent;image.appendChild(overlay);collection.remove()}
       info.appendChild(name);
-      var technologies={'Kayler':'SupportCore Foam','Dream Maker':'Zoned Comfort','Dream Catcher':'Memory Foam Relief','Orion Care LX':'IceSleep Surface'};var technology=document.createElement('span');technology.className='product-technology';technology.textContent=technologies[name.textContent.trim()]||'Advanced Comfort';info.appendChild(technology);
-      var prices={'Kayler':'₹42,990','Dream Maker':'₹54,990','Dream Catcher':'₹48,990','Orion Care LX':'₹64,990'};var price=document.createElement('span');price.className='product-price';price.textContent='Starting from '+(prices[name.textContent.trim()]||'₹49,990');info.appendChild(price);
+      var technologies={'Kayler':'SupportCore Foam','Dream Maker':'Zoned Comfort','Dream Catcher':'Memory Foam Relief','Orion Care LX':'IceSleep Surface'};var technology=document.createElement('span');technology.className='product-technology';technology.textContent=card.dataset.technology||technologies[name.textContent.trim()]||'Advanced Comfort';info.appendChild(technology);
+      var prices={'Kayler':'₹42,990','Dream Maker':'₹54,990','Dream Catcher':'₹48,990','Orion Care LX':'₹64,990'};var price=document.createElement('span');price.className='product-price';price.textContent='Starting from '+(card.dataset.price||prices[name.textContent.trim()]||'₹49,990');info.appendChild(price);
       card.appendChild(info);if(status)info.appendChild(status);if(link)link.remove();
     });
   }
