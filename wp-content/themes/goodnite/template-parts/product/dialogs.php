@@ -40,10 +40,20 @@ $has_var_matrix   = ! empty( $product['variation_prices'] );
 		</div>
 	</div>
 	<div class="gn-size-dialog__step">
-		<h3><?php esc_html_e( 'Dimension', 'goodnite' ); ?></h3>
+		<div class="gn-size-dialog__step-head">
+			<h3><?php esc_html_e( 'Dimension', 'goodnite' ); ?></h3>
+			<div class="gn-size-unit-toggle" role="group" aria-label="<?php esc_attr_e( 'Dimension unit', 'goodnite' ); ?>">
+				<button type="button" data-size-unit="in" aria-pressed="true"><?php esc_html_e( 'in', 'goodnite' ); ?></button>
+				<button type="button" data-size-unit="cm" aria-pressed="false"><?php esc_html_e( 'cm', 'goodnite' ); ?></button>
+			</div>
+		</div>
 		<div class="gn-size-dialog__options" data-size-dimensions>
 			<?php foreach ( $product['variants'] as $option ) : ?>
-				<button type="button" data-size-dimension="<?php echo esc_attr( $option['id'] ); ?>" data-size-dimension-category="<?php echo esc_attr( $option['category'] ); ?>">
+				<button type="button"
+					data-size-dimension="<?php echo esc_attr( $option['id'] ); ?>"
+					data-size-dimension-category="<?php echo esc_attr( $option['category'] ); ?>"
+					data-len-in="<?php echo esc_attr( (string) $option['length_in'] ); ?>"
+					data-wid-in="<?php echo esc_attr( (string) $option['width_in'] ); ?>">
 					<?php echo esc_html( $option['length_in'] . ' × ' . $option['width_in'] . ' in' ); ?>
 				</button>
 			<?php endforeach; ?>
@@ -120,7 +130,7 @@ $has_var_matrix   = ! empty( $product['variation_prices'] );
 						if ( $has_any ) {
 							$parts = array_filter(
 								array(
-									$h_opt,
+									'' !== $h_opt ? __( 'Height:', 'goodnite' ) . ' ' . $h_opt : '',
 									count( $pillow_list ) > 1 ? ( 'with' === $p_opt ? __( 'With Pillow Top', 'goodnite' ) : __( 'Without Pillow Top', 'goodnite' ) ) : '',
 									count( $firmness_list ) > 1 ? $f_opt : '',
 								)
@@ -222,7 +232,7 @@ $has_var_matrix   = ! empty( $product['variation_prices'] );
 				<div class="search-field">
 					<div class="store-search-input">
 						<?php echo goodnite_icon( 'search', 19, 1.8 ); ?>
-						<input id="pdp-store-pincode" name="q" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="<?php esc_attr_e( 'Enter your 6-digit pincode.', 'goodnite' ); ?>" aria-describedby="pdp-store-help pdp-store-error">
+						<input id="pdp-store-pincode" name="q" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="<?php esc_attr_e( 'Enter your 6-digit pincode.', 'goodnite' ); ?>" aria-describedby="pdp-store-help pdp-store-error" autofocus>
 					</div>
 					<button type="submit"><?php esc_html_e( 'Find Dealers', 'goodnite' ); ?></button>
 				</div>
@@ -257,7 +267,13 @@ $has_var_matrix   = ! empty( $product['variation_prices'] );
 	<p class="gn-help-dialog__intro"><?php esc_html_e( 'Share your details and the Goodnite team will connect with you to help you find the right mattress.', 'goodnite' ); ?></p>
 	<form class="gn-help-form" data-help-form novalidate>
 		<label><?php esc_html_e( 'Full Name', 'goodnite' ); ?><input name="name" type="text" autocomplete="name" required></label>
-		<label><?php esc_html_e( 'Mobile Number', 'goodnite' ); ?><input name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" required></label>
+		<label>
+			<?php esc_html_e( 'Mobile Number', 'goodnite' ); ?>
+			<span class="gn-help-form__phone">
+				<span class="gn-help-form__phone-prefix" aria-hidden="true">+91</span>
+				<input name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" aria-label="<?php esc_attr_e( 'Mobile number without country code', 'goodnite' ); ?>" required>
+			</span>
+		</label>
 		<p class="gn-help-form__error" data-help-error role="alert" hidden><?php esc_html_e( 'Enter your name and a valid 10-digit mobile number.', 'goodnite' ); ?></p>
 		<button type="submit" class="gn-help-form__submit"><?php esc_html_e( 'Request a Callback', 'goodnite' ); ?></button>
 		<p class="gn-help-form__success" data-help-success role="status" hidden><?php esc_html_e( 'Thank you. The Goodnite team will connect with you shortly.', 'goodnite' ); ?></p>

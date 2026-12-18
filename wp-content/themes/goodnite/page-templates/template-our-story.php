@@ -503,10 +503,6 @@ if ( '' === $india_sec_url ) {
 		<div class="container-shell">
 			<div class="story-awards__header">
 				<h2 id="awards-heading"><?php echo esc_html( $awards_heading ); ?></h2>
-				<div class="story-awards__controls" hidden>
-					<button class="focus-ring" type="button" data-award-direction="-1" aria-label="<?php esc_attr_e( 'Previous awards', 'goodnite' ); ?>" aria-controls="story-awards-track"><span aria-hidden="true">&larr;</span></button>
-					<button class="focus-ring" type="button" data-award-direction="1" aria-label="<?php esc_attr_e( 'Next awards', 'goodnite' ); ?>" aria-controls="story-awards-track"><span aria-hidden="true">&rarr;</span></button>
-				</div>
 			</div>
 			<div class="story-awards__viewport">
 				<ol class="story-awards" id="story-awards-track" role="list" tabindex="0" aria-label="<?php esc_attr_e( 'Awards in chronological order', 'goodnite' ); ?>">
@@ -531,6 +527,15 @@ if ( '' === $india_sec_url ) {
 						</li>
 					<?php endforeach; ?>
 				</ol>
+			</div>
+			<div class="products-carousel-controls story-awards__controls" hidden aria-label="<?php esc_attr_e( 'Awards carousel controls', 'goodnite' ); ?>">
+				<button class="products-carousel-arrow story-awards__prev" type="button" data-award-direction="-1" aria-label="<?php esc_attr_e( 'Previous awards', 'goodnite' ); ?>" aria-controls="story-awards-track">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+				</button>
+				<div class="products-carousel-dots story-awards__dots" role="tablist" aria-label="<?php esc_attr_e( 'Choose award', 'goodnite' ); ?>"></div>
+				<button class="products-carousel-arrow story-awards__next" type="button" data-award-direction="1" aria-label="<?php esc_attr_e( 'Next awards', 'goodnite' ); ?>" aria-controls="story-awards-track">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+				</button>
 			</div>
 		</div>
 	</section>

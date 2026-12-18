@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GOODNITE_SEARCH_INDEX_TRANSIENT', 'goodnite_search_index_v2' );
+define( 'GOODNITE_SEARCH_INDEX_TRANSIENT', 'goodnite_search_index_v3' );
 
 /**
  * Flush cached search index transient whenever catalog, taxonomy, or pages change.
@@ -150,14 +150,6 @@ function goodnite_search_index(): array {
 				$price_str = function_exists( 'gn_money' ) ? gn_money( $price_num ) : ( '₹' . number_format( $price_num ) );
 			}
 
-			$desc_parts = array_filter(
-				array(
-					$col_name,
-					$card_tech,
-					'' !== $price_str ? 'Starting from ' . $price_str : '',
-				)
-			);
-
 			$keywords = array(
 				$col_name,
 				$card_tech,
@@ -225,7 +217,7 @@ function goodnite_search_index(): array {
 				'type'        => 'product',
 				'title'       => $name,
 				'url'         => get_permalink( $pid ),
-				'description' => implode( ' · ', $desc_parts ),
+				'description' => $col_name,
 				'keywords'    => array_values( array_unique( array_filter( array_map( 'strval', $keywords ) ) ) ),
 				'aliases'     => array(),
 				'thumbnail'   => $thumb_url,
@@ -239,7 +231,7 @@ function goodnite_search_index(): array {
 				'type'        => 'product',
 				'title'       => $product['name'],
 				'url'         => $product['url'],
-				'description' => $product['collection'] . ' · ' . $product['technology'] . ' · ' . $product['price'],
+				'description' => $product['collection'],
 				'keywords'    => array( $product['collection'], $product['technology'], 'mattress', 'sleep', 'comfort' ),
 				'aliases'     => array(),
 				'thumbnail'   => goodnite_asset_url( 'images/' . $product['image'] ),

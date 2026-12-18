@@ -94,6 +94,20 @@
             ]
         },
         {
+            "key": "field_contact_email",
+            "label": "Sidebar Email",
+            "name": "contact_email",
+            "type": "email",
+            "default_value": "support@goodnite.in"
+        },
+        {
+            "key": "field_contact_phone",
+            "label": "Sidebar Phone Number",
+            "name": "contact_phone",
+            "type": "text",
+            "default_value": "+91 98100 00000"
+        },
+        {
             "key": "field_contact_social_heading",
             "label": "Social Heading",
             "name": "contact_social_heading",

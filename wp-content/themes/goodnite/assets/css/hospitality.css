@@ -205,12 +205,21 @@
 /* ---------- Technology / benefit cards (catalogue content) ---------- */
 .inner-tech { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-grid-gap); }
 .inner-tech > li { padding-top: 22px; border-top: 1px solid var(--border-subtle); }
-.section--white .inner-tech > li { border-top: 1px dotted var(--border-subtle); }
+.section--white .inner-tech > li,
+.section[data-section="patents"] .inner-tech > li { border-top: 1px dotted var(--border-subtle); }
 @media (min-width: 1024px) {
   .section--white .inner-tech > li:nth-child(-n + 3) { border-top: 0; }
   .section--white .inner-tech > li:not(:nth-child(3n + 1)) {
     border-left: 1px dotted var(--border-subtle);
     padding-left: 22px;
+  }
+  .section[data-section="patents"] .inner-tech { gap: 0; }
+  .section[data-section="patents"] .inner-tech > li { padding: 28px; }
+  .section[data-section="patents"] .inner-tech > li:nth-child(-n + 3) { border-top: 0; padding-top: 0; }
+  .section[data-section="patents"] .inner-tech > li:nth-child(3n + 1) { padding-left: 0; }
+  .section[data-section="patents"] .inner-tech > li:nth-child(3n) { padding-right: 0; }
+  .section[data-section="patents"] .inner-tech > li:not(:nth-child(3n + 1)) {
+    border-left: 1px dotted var(--border-subtle);
   }
 }
 .inner-tech__kicker { display: block; margin-bottom: 6px; color: var(--text-muted); font-size: var(--type-eyebrow); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
@@ -235,16 +244,28 @@
     border-left: 1px dotted var(--border-subtle);
     padding-left: 22px;
   }
+  .section[data-section="patents"] .inner-tech { gap: 0; }
+  .section[data-section="patents"] .inner-tech > li { padding: 28px 24px 28px 0; }
+  .section[data-section="patents"] .inner-tech > li:nth-child(-n + 2) { border-top: 0; padding-top: 0; }
+  .section[data-section="patents"] .inner-tech > li:nth-child(2n) {
+    border-left: 1px dotted var(--border-subtle);
+    padding-left: 24px;
+    padding-right: 0;
+  }
   .inner-pillars { margin-top: 56px; gap: 28px; }
 }
 @media (max-width: 767px) {
   .inner-tech { grid-template-columns: 1fr; }
-  .section--white .inner-tech > li:first-child { border-top: 0; }
-  .section--white .inner-tech > li:nth-child(2n) {
+  .section--white .inner-tech > li:first-child,
+  .section[data-section="patents"] .inner-tech > li:first-child { border-top: 0; }
+  .section--white .inner-tech > li:nth-child(2n),
+  .section[data-section="patents"] .inner-tech > li:nth-child(2n) {
     border-left: 0;
     padding-left: 0;
   }
+  .section[data-section="patents"] .inner-tech { gap: var(--card-grid-gap); }
   .section[data-section="patents"] .inner-tech > li {
+    padding: 22px 0 0;
     display: grid;
     grid-template-columns: 72px minmax(0, 1fr);
     column-gap: 16px;

@@ -34,14 +34,14 @@
 
     function initFilterAccordions() {
       if (!form) return;
-      form.querySelectorAll('fieldset').forEach(function (fieldset, index) {
+      form.querySelectorAll('fieldset').forEach(function (fieldset) {
         var legend = fieldset.querySelector('legend');
         if (!legend || legend.dataset.accordionReady === 'true') return;
         legend.dataset.accordionReady = 'true';
         legend.setAttribute('role', 'button');
         legend.setAttribute('tabindex', '0');
-        legend.setAttribute('aria-expanded', index === 0 ? 'true' : 'false');
-        if (index !== 0) fieldset.classList.add('is-collapsed');
+        legend.setAttribute('aria-expanded', 'false');
+        fieldset.classList.add('is-collapsed');
         function toggle() {
           var collapsed = fieldset.classList.toggle('is-collapsed');
           legend.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
@@ -81,6 +81,9 @@
     function inPriceRange(product) {
       if (!filters.price) return true;
       var price = Number(product.price);
+      if (filters.price === 'under-15000') return price < 15000;
+      if (filters.price === '15000-29999') return price >= 15000 && price < 30000;
+      if (filters.price === '30000-plus') return price >= 30000;
       if (filters.price === 'under-50000') return price < 50000;
       if (filters.price === '50000-69999') return price >= 50000 && price < 70000;
       return price >= 70000;

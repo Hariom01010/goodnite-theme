@@ -15,13 +15,28 @@
     pillow: defaultOpts.pillow || 'without',
     firmness: defaultOpts.firmness || '',
     colour: defaultOpts.colour || '',
+    unit: 'in',
     custom: null,
     image: 0
   };
   const money = (value, decimals = 0) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+  const toCm = (inches) => Math.round(Number(inches) * 2.54);
   const variantLabel = (variant) => {
-    const parts = [`${variant.category} — ${variant.length_in} × ${variant.width_in} in`];
-    if (state.height) parts.push(state.height);
+    const heightMatch = String(state.height || '').match(/^(\d+(?:\.\d+)?)\s*in(?:\s*\((\d+(?:\.\d+)?)\s*cm\))?/i);
+    let base;
+    if (state.unit === 'cm') {
+      const lCm = toCm(variant.length_in);
+      const wCm = toCm(variant.width_in);
+      const hCm = heightMatch ? (heightMatch[2] || toCm(heightMatch[1])) : '';
+      base = hCm
+        ? `${variant.category} — ${lCm} × ${wCm} × ${hCm} cm`
+        : `${variant.category} — ${lCm} × ${wCm} cm`;
+    } else {
+      base = heightMatch
+        ? `${variant.category} — ${variant.length_in} × ${variant.width_in} × ${heightMatch[1]} in`
+        : `${variant.category} — ${variant.length_in} × ${variant.width_in} in${state.height ? ` × ${state.height}` : ''}`;
+    }
+    const parts = [base];
     if (state.firmness) parts.push(state.firmness);
     if ((optionSets.colours || []).length > 1 && state.colour) parts.push(state.colour);
     if ((optionSets.pillow_tops || []).length > 1 && state.pillow === 'with') parts.push('With Pillow Top');
@@ -98,11 +113,13 @@
   const pillowButtons = Array.from(root.querySelectorAll('[data-size-pillow-option]'));
   const firmnessButtons = Array.from(root.querySelectorAll('[data-size-firmness-option]'));
   const colourButtons = Array.from(root.querySelectorAll('[data-size-colour-option]'));
+  const unitButtons = Array.from(root.querySelectorAll('[data-size-unit]'));
   let draftVariant = state.variant;
   let draftHeight = state.height;
   let draftPillow = state.pillow;
   let draftFirmness = state.firmness;
   let draftColour = state.colour;
+  let draftUnit = state.unit;
 
   function reconcileDraftCombination() {
     if (!hasVariationMatrix) return;
@@ -137,15 +154,29 @@
     const variant = variants[draftVariant];
     const category = variant?.category || categoryButtons[0]?.dataset.sizeCategory;
     categoryButtons.forEach((button) => button.classList.toggle('is-selected', button.dataset.sizeCategory === category));
+    unitButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.sizeUnit === draftUnit));
+    });
     dimensionButtons.forEach((button) => {
       const visible = button.dataset.sizeDimensionCategory === category;
       button.hidden = !visible;
       button.classList.toggle('is-selected', button.dataset.sizeDimension === draftVariant);
+      const lenIn = button.dataset.lenIn;
+      const widIn = button.dataset.widIn;
+      if (lenIn && widIn) {
+        button.textContent = draftUnit === 'cm'
+          ? `${toCm(lenIn)} × ${toCm(widIn)} cm`
+          : `${lenIn} × ${widIn} in`;
+      }
     });
     heightButtons.forEach((button) => {
       const h = button.dataset.sizeHeight;
       button.disabled = hasVariationMatrix && !hasAnyMatchFor({ variant: draftVariant, height: h });
       button.classList.toggle('is-selected', h === draftHeight);
+      const hm = String(h || '').match(/^(\d+(?:\.\d+)?)\s*in(?:\s*\((\d+(?:\.\d+)?)\s*cm\))?/i);
+      if (hm) {
+        button.textContent = draftUnit === 'cm' ? `${hm[2] || toCm(hm[1])} cm` : `${hm[1]} in`;
+      }
     });
     pillowButtons.forEach((button) => {
       const p = button.dataset.sizePillowOption;
@@ -169,6 +200,7 @@
     draftPillow = state.pillow;
     draftFirmness = state.firmness;
     draftColour = state.colour;
+    draftUnit = state.unit;
     renderSizeDialog();
     sizeDialog.showModal();
   }
@@ -181,6 +213,10 @@
     if (restoreFocus) trigger.focus();
   }
   trigger.addEventListener('click', openSizeDialog);
+  unitButtons.forEach((button) => button.addEventListener('click', () => {
+    draftUnit = button.dataset.sizeUnit === 'cm' ? 'cm' : 'in';
+    renderSizeDialog();
+  }));
   categoryButtons.forEach((button) => button.addEventListener('click', () => {
     const matching = Object.values(variants).find((variant) => variant.category === button.dataset.sizeCategory);
     if (matching) draftVariant = matching.id;
@@ -219,6 +255,7 @@
     state.pillow = draftPillow;
     state.firmness = draftFirmness;
     state.colour = draftColour;
+    state.unit = draftUnit;
     selectVariant(draftVariant, true);
     sizeDialog.close();
   });
@@ -360,15 +397,6 @@
   let touchStart = null;
   gallery.addEventListener('touchstart', (event) => { touchStart = event.changedTouches[0]?.clientX ?? null; }, { passive: true });
   gallery.addEventListener('touchend', (event) => { if (touchStart === null) return; const delta = (event.changedTouches[0]?.clientX ?? touchStart) - touchStart; if (Math.abs(delta) > 35) showImage(state.image + (delta < 0 ? 1 : -1)); touchStart = null; }, { passive: true });
-  let stageWheelTimeout = null;
-  gallery.querySelector('.gn-gallery__stage')?.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    if (Math.abs(event.deltaY) > 35) {
-      if (stageWheelTimeout) return;
-      stageWheelTimeout = setTimeout(() => { stageWheelTimeout = null; }, 260);
-      showImage(state.image + (event.deltaY > 0 ? 1 : -1));
-    }
-  }, { passive: false });
 
   function standardMessage() {
     const variant = currentVariant();
@@ -427,66 +455,73 @@
     customDialog.close();
   });
 
-  const techGrid = $('.gn-pdp-tech__grid');
-  const techControls = $('[data-tech-carousel-controls]');
-  if (techGrid && techControls) {
-    const techCards = Array.from(techGrid.children);
-    techControls.innerHTML = '<button class="products-carousel-arrow products-carousel-prev" type="button" aria-label="Previous technology"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="products-carousel-dots" role="tablist" aria-label="Choose technology"></div><button class="products-carousel-arrow products-carousel-next" type="button" aria-label="Next technology"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>';
-    const dots = techControls.querySelector('.products-carousel-dots');
-    let techStops = [];
-    const computeTechStops = () => {
-      const maxScroll = Math.max(0, techGrid.scrollWidth - techGrid.clientWidth);
+  function initHorizontalCarousel(grid, controls, label) {
+    if (!grid || !controls) return;
+    const cards = Array.from(grid.children);
+    if (!cards.length) {
+      controls.hidden = true;
+      return;
+    }
+    controls.innerHTML = `<button class="products-carousel-arrow products-carousel-prev" type="button" aria-label="Previous ${label}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="products-carousel-dots" role="tablist" aria-label="Choose ${label}"></div><button class="products-carousel-arrow products-carousel-next" type="button" aria-label="Next ${label}"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
+    const dots = controls.querySelector('.products-carousel-dots');
+    let stops = [];
+    const getCardX = (card) => card.getBoundingClientRect().left - grid.getBoundingClientRect().left + grid.scrollLeft;
+    const computeStops = () => {
+      const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
       const list = [];
       if (maxScroll <= 12) return list;
-      techCards.forEach((card) => {
-        const x = Math.min(maxScroll, Math.max(0, Math.round(card.offsetLeft)));
+      cards.forEach((card) => {
+        const x = Math.min(maxScroll, Math.max(0, Math.round(getCardX(card))));
         if (!list.length || x - list[list.length - 1] > 12) list.push(x);
       });
       if (list.length) list[list.length - 1] = maxScroll;
       return list;
     };
-    const activeTechIndex = () => {
-      if (!techStops.length) return 0;
-      const maxScroll = Math.max(0, techGrid.scrollWidth - techGrid.clientWidth);
-      if (maxScroll > 0 && techGrid.scrollLeft >= maxScroll - 4) return techStops.length - 1;
+    const activeIndex = () => {
+      if (!stops.length) return 0;
+      const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+      if (maxScroll > 0 && grid.scrollLeft >= maxScroll - 4) return stops.length - 1;
       let nearest = 0;
       let distance = Infinity;
-      techStops.forEach((x, index) => {
-        const nextDistance = Math.abs(x - techGrid.scrollLeft);
+      stops.forEach((x, index) => {
+        const nextDistance = Math.abs(x - grid.scrollLeft);
         if (nextDistance < distance) { distance = nextDistance; nearest = index; }
       });
       return nearest;
     };
-    const updateTechDots = () => {
-      const nearest = activeTechIndex();
+    const updateDots = () => {
+      const nearest = activeIndex();
       Array.from(dots.children).forEach((dot, index) => dot.classList.toggle('is-active', index === nearest));
     };
-    const buildTechDots = () => {
-      techStops = computeTechStops();
+    const buildDots = () => {
+      stops = computeStops();
       dots.innerHTML = '';
-      techControls.hidden = techStops.length < 2;
-      techStops.forEach((x, index) => {
+      controls.hidden = stops.length < 2;
+      stops.forEach((x, index) => {
         const dot = document.createElement('button');
         dot.className = `products-carousel-dot${index === 0 ? ' is-active' : ''}`;
         dot.type = 'button';
-        dot.setAttribute('aria-label', `Show technology ${index + 1}`);
-        dot.addEventListener('click', () => techGrid.scrollTo({ left: x, behavior: 'smooth' }));
+        dot.setAttribute('aria-label', `Show ${label} ${index + 1}`);
+        dot.addEventListener('click', () => grid.scrollTo({ left: x, behavior: 'smooth' }));
         dots.appendChild(dot);
       });
-      updateTechDots();
+      updateDots();
     };
-    const moveTech = (direction) => {
-      if (!techStops.length) return;
-      const current = activeTechIndex();
-      const next = Math.max(0, Math.min(techStops.length - 1, current + direction));
-      techGrid.scrollTo({ left: techStops[next], behavior: 'smooth' });
+    const move = (direction) => {
+      if (!stops.length) return;
+      const current = activeIndex();
+      const next = Math.max(0, Math.min(stops.length - 1, current + direction));
+      grid.scrollTo({ left: stops[next], behavior: 'smooth' });
     };
-    techControls.querySelector('.products-carousel-prev').addEventListener('click', () => moveTech(-1));
-    techControls.querySelector('.products-carousel-next').addEventListener('click', () => moveTech(1));
-    techGrid.addEventListener('scroll', updateTechDots, { passive: true });
-    window.addEventListener('resize', buildTechDots, { passive: true });
-    buildTechDots();
+    controls.querySelector('.products-carousel-prev').addEventListener('click', () => move(-1));
+    controls.querySelector('.products-carousel-next').addEventListener('click', () => move(1));
+    grid.addEventListener('scroll', updateDots, { passive: true });
+    window.addEventListener('resize', buildDots, { passive: true });
+    buildDots();
   }
+
+  initHorizontalCarousel($('.gn-pdp-tech__grid'), $('[data-tech-carousel-controls]'), 'technology');
+  initHorizontalCarousel($('.gn-home-products__grid'), $('[data-products-carousel-controls]'), 'product');
 
   const sticky = $('[data-sticky-bar]');
   let purchaseVisible = true;

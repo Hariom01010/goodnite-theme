@@ -268,11 +268,14 @@
       const update = () => {
         ticking = false;
         const rect = section.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+        const startTop = window.innerHeight * 0.72;
+        const span = Math.max(window.innerHeight * 0.42, listRect.height * 0.85);
         let index = -1;
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
+        if (listRect.top <= startTop && rect.bottom > window.innerHeight * 0.12) {
           const progress = Math.max(
             0,
-            Math.min(0.999, (window.innerHeight - rect.top) / Math.max(window.innerHeight + rect.height, 1))
+            Math.min(0.999, (startTop - listRect.top) / span)
           );
           index = Math.max(0, Math.min(items.length - 1, Math.floor(progress * items.length)));
         }

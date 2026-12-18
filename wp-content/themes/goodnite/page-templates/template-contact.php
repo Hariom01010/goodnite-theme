@@ -145,6 +145,35 @@ while ( have_posts() ) :
 		);
 	}
 
+	// Ensure Email and Phone rows appear below Operating hours and remain editable via SCF.
+	$existing_labels = array_map(
+		static fn( array $row ): string => strtolower( trim( (string) ( $row['label'] ?? '' ) ) ),
+		$details_items
+	);
+	$contact_email_val = function_exists( 'get_field' ) ? trim( (string) get_field( 'contact_email' ) ) : '';
+	if ( '' === $contact_email_val ) {
+		$contact_email_val = 'support@goodnite.in';
+	}
+	$contact_phone_val = function_exists( 'get_field' ) ? trim( (string) get_field( 'contact_phone' ) ) : '';
+	if ( '' === $contact_phone_val ) {
+		$contact_phone_val = '+91 98100 00000';
+	}
+	if ( ! in_array( 'email', $existing_labels, true ) ) {
+		$details_items[] = array(
+			'label' => __( 'Email', 'goodnite' ),
+			'value' => $contact_email_val,
+			'href'  => 'mailto:' . sanitize_email( $contact_email_val ),
+		);
+	}
+	if ( ! in_array( 'phone', $existing_labels, true ) && ! in_array( 'phone number', $existing_labels, true ) ) {
+		$tel_digits      = preg_replace( '/[^\d+]/', '', $contact_phone_val ) ?? '';
+		$details_items[] = array(
+			'label' => __( 'Phone', 'goodnite' ),
+			'value' => $contact_phone_val,
+			'href'  => '' !== $tel_digits ? 'tel:' . $tel_digits : '',
+		);
+	}
+
 	// 6. Resolve Social Links.
 
 	$social_links = array();
@@ -278,7 +307,13 @@ while ( have_posts() ) :
 						<?php foreach ( $details_items as $item ) : ?>
 							<div>
 								<dt><?php echo esc_html( $item['label'] ); ?></dt>
-								<dd><?php echo nl2br( esc_html( $item['value'] ) ); ?></dd>
+								<dd>
+									<?php if ( ! empty( $item['href'] ) ) : ?>
+										<a href="<?php echo esc_url( $item['href'] ); ?>"><?php echo esc_html( $item['value'] ); ?></a>
+									<?php else : ?>
+										<?php echo nl2br( esc_html( $item['value'] ) ); ?>
+									<?php endif; ?>
+								</dd>
 							</div>
 						<?php endforeach; ?>
 					</dl>

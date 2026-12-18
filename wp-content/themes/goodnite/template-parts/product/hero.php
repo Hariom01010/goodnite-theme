@@ -85,19 +85,7 @@ $main_img_url = (0 === strpos($main_img['src'], 'http') || 0 === strpos($main_im
 		<div class="gn-pdp-panel__intro gn-pdp-feature-pills"
 			aria-label="<?php esc_attr_e('Mattress features', 'goodnite'); ?>">
 			<?php foreach ((array) ($product['feature_pills'] ?? array()) as $pill): ?>
-				<?php
-				$pill_icon_url = '';
-				if (!empty($pill['icon'])) {
-					$pill_icon_url = (0 === strpos($pill['icon'], 'http') || 0 === strpos($pill['icon'], '//'))
-						? $pill['icon']
-						: goodnite_asset_url($pill['icon']);
-				}
-				?>
 				<span class="gn-pdp-feature-pill">
-					<?php if ($pill_icon_url): ?>
-						<img src="<?php echo esc_url($pill_icon_url); ?>" alt="" width="24" height="24" loading="lazy"
-							decoding="async">
-					<?php endif; ?>
 					<span><?php echo esc_html($pill['label'] ?? ''); ?></span>
 				</span>
 			<?php endforeach; ?>
@@ -130,10 +118,17 @@ $main_img_url = (0 === strpos($main_img['src'], 'http') || 0 === strpos($main_im
 						aria-controls="size-picker" aria-labelledby="size-label size-value" data-size-trigger>
 						<?php
 						$def_opts      = $product['default_options'] ?? array();
+						$def_height    = trim( (string) ( $def_opts['height'] ?? '' ) );
+						$height_num    = '';
+						if ( '' !== $def_height && preg_match( '/^(\d+(?:\.\d+)?)\s*in\b/i', $def_height, $hm ) ) {
+							$height_num = $hm[1];
+						}
+						$size_dims     = '' !== $height_num
+							? sprintf( '%s — %s × %s × %s in', $variant['category'], $variant['length_in'], $variant['width_in'], $height_num )
+							: ( '' !== $def_height ? gn_variant_label( $variant ) . ' × ' . $def_height : gn_variant_label( $variant ) );
 						$def_parts     = array_filter(
 							array(
-								gn_variant_label( $variant ),
-								$def_opts['height'] ?? '',
+								$size_dims,
 								$def_opts['firmness'] ?? '',
 								( count( (array) ( $product['option_sets']['colours'] ?? array() ) ) > 1 ? ( $def_opts['colour'] ?? '' ) : '' ),
 								( 'with' === ( $def_opts['pillow'] ?? 'without' ) ? __( 'With Pillow Top', 'goodnite' ) : '' ),

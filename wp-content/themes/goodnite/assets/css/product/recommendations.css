@@ -38,6 +38,8 @@
 .gn-home-products__grid {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   gap: 1.25rem;
@@ -150,10 +152,10 @@
 .products-carousel-arrow {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: 1px solid #1c1c1c;
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   color: #1c1c1c;
   cursor: pointer;
@@ -181,19 +183,19 @@
 }
 
 .products-carousel-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: #c8c8c8;
   cursor: pointer;
-  transition: width 240ms ease, border-radius 240ms ease, background 240ms ease;
+  transition: width 240ms ease, background 240ms ease;
 }
 
 .products-carousel-dot.is-active {
-  width: 24px;
-  border-radius: 10px;
+  width: 22px;
+  border-radius: 0;
   background: var(--brand-red);
 }
 

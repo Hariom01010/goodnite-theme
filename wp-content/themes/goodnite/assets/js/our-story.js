@@ -186,42 +186,116 @@
     }
   };
 
-  /* 5. Awards horizontal scroll controls. */
+  /* 5. Awards horizontal scroll controls (homepage-style bottom-right arrows + dots). */
   const initAwardsCarousel = () => {
     const track = document.getElementById('story-awards-track');
     const controls = document.querySelector('.story-awards__controls');
     if (!track || !controls || !track.firstElementChild) return;
 
-    const [previous, next] = controls.querySelectorAll('button');
+    const cards = [...track.children];
+    const previous = controls.querySelector('.story-awards__prev');
+    const next = controls.querySelector('.story-awards__next');
+    const dots = controls.querySelector('.story-awards__dots');
     const viewport = track.parentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let stops = [];
+
+    const getCardX = (card) =>
+      card.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+
+    const computeStops = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const list = [];
+      if (maxScroll <= 12) return list;
+
+      cards.forEach((card) => {
+        const x = Math.min(maxScroll, Math.max(0, Math.round(getCardX(card))));
+        if (!list.length || x - list[list.length - 1] > 12) list.push(x);
+      });
+
+      if (list.length && maxScroll - list[list.length - 1] > 12) {
+        list.push(maxScroll);
+      } else if (list.length) {
+        list[list.length - 1] = maxScroll;
+      }
+      return list;
+    };
+
+    const activeIndex = () => {
+      if (!stops.length) return 0;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 0 && track.scrollLeft >= maxScroll - 4) return stops.length - 1;
+      let nearest = 0;
+      let min = Infinity;
+      stops.forEach((x, i) => {
+        const distance = Math.abs(x - track.scrollLeft);
+        if (distance < min) {
+          min = distance;
+          nearest = i;
+        }
+      });
+      return nearest;
+    };
 
     const updateControls = () => {
       const hasPrevious = track.scrollLeft > 2;
       const hasNext = track.scrollLeft < track.scrollWidth - track.clientWidth - 2;
-      previous.setAttribute('aria-disabled', String(!hasPrevious));
-      next.setAttribute('aria-disabled', String(!hasNext));
-      viewport.toggleAttribute('data-more-before', hasPrevious);
-      viewport.toggleAttribute('data-more-after', hasNext);
+      if (previous) previous.setAttribute('aria-disabled', String(!hasPrevious));
+      if (next) next.setAttribute('aria-disabled', String(!hasNext));
+      if (viewport) {
+        viewport.toggleAttribute('data-more-before', hasPrevious);
+        viewport.toggleAttribute('data-more-after', hasNext);
+      }
+      if (dots) {
+        const nearest = activeIndex();
+        [...dots.children].forEach((dot, i) => {
+          dot.classList.toggle('is-active', i === nearest);
+          dot.setAttribute('aria-selected', i === nearest ? 'true' : 'false');
+        });
+      }
+    };
+
+    const buildDots = () => {
+      stops = computeStops();
+      if (dots) dots.innerHTML = '';
+      controls.hidden = stops.length < 2;
+      if (!dots) return;
+
+      stops.forEach((x, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'products-carousel-dot';
+        dot.type = 'button';
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Show award ${i + 1}`);
+        dot.addEventListener('click', () => {
+          track.scrollTo({
+            left: x,
+            behavior: reducedMotion.matches ? 'instant' : 'smooth',
+          });
+        });
+        dots.appendChild(dot);
+      });
+      updateControls();
     };
 
     controls.addEventListener('click', (event) => {
       const button = event.target.closest('[data-award-direction]');
       if (!button || button.getAttribute('aria-disabled') === 'true') return;
 
-      const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
-      const step = track.firstElementChild.getBoundingClientRect().width + gap;
-      track.scrollBy({
-        left: step * Number(button.dataset.awardDirection),
+      const idx = activeIndex();
+      const dir = Number(button.dataset.awardDirection);
+      const targetIdx = Math.max(0, Math.min(stops.length - 1, idx + dir));
+      const targetLeft = stops[targetIdx] ?? track.scrollLeft;
+      track.scrollTo({
+        left: targetLeft,
         behavior: reducedMotion.matches ? 'instant' : 'smooth',
       });
     });
 
     track.addEventListener('scroll', updateControls, { passive: true });
-    window.addEventListener('resize', updateControls, { passive: true });
-    if ('ResizeObserver' in window) new ResizeObserver(updateControls).observe(track);
-    controls.hidden = false;
-    updateControls();
+    window.addEventListener('resize', buildDots, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(buildDots).observe(track);
+    buildDots();
   };
 
   /* 6. Advance the Our Story timeline as each year crosses the reading area. */

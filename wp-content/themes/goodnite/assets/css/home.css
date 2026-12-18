@@ -1246,103 +1246,6 @@ ol {
   object-fit: cover;
 }
 
-.site-footer {
-  padding-block: 78px 28px;
-  background: #121212;
-  color: white;
-}
-
-.site-footer .temp-logo strong {
-  color: white;
-}
-
-.site-footer .temp-logo small {
-  color: rgba(255, 255, 255, .42);
-}
-
-.footer-top {
-  display: grid;
-  grid-template-columns: 1.4fr repeat(4, 1fr);
-  gap: 42px;
-  padding-bottom: 62px;
-}
-
-.footer-brand p {
-  max-width: 280px;
-  margin: 26px 0 0;
-  color: rgba(255, 255, 255, .55);
-  font-size: .86rem;
-  line-height: 1.65;
-}
-
-.footer-group {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.footer-group h2 {
-  margin: 0 0 7px;
-  font-size: .72rem;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-}
-
-.footer-group a {
-  color: rgba(255, 255, 255, .6);
-  font-size: .82rem;
-  transition: color 180ms ease;
-}
-
-.footer-group a:hover {
-  color: white;
-}
-
-.footer-social-menu a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px
-}
-
-.footer-social-menu svg {
-  order: -1;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round
-}
-
-.footer-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.footer-bottom {
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 28px;
-  border-top: 1px solid rgba(255, 255, 255, .14);
-  color: rgba(255, 255, 255, .45);
-  font-size: .7rem;
-}
-
-.footer-bottom div {
-  display: flex;
-  gap: 24px;
-}
-
-.footer-bottom> :last-child {
-  justify-self: end;
-  letter-spacing: .1em;
-}
-
 .dev-page {
   min-height: 100svh;
   display: grid;
@@ -1485,10 +1388,6 @@ ol {
     grid-template-columns: repeat(2, 1fr);
     gap: 52px 24px;
   }
-
-  .footer-top {
-    grid-template-columns: 1.4fr repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 820px) {
@@ -1585,14 +1484,6 @@ ol {
 
   .hospitality-copy {
     padding: 78px 32px 88px;
-  }
-
-  .footer-top {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .footer-brand {
-    grid-column: 1 / -1;
   }
 }
 
@@ -1864,25 +1755,6 @@ ol {
 
   .locator-image {
     aspect-ratio: 4 / 5;
-  }
-
-  .footer-top {
-    grid-template-columns: 1fr 1fr;
-    gap: 38px 22px;
-  }
-
-  .footer-bottom {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding-top: 24px;
-  }
-
-  .footer-bottom div {
-    flex-wrap: wrap;
-  }
-
-  .footer-bottom> :last-child {
-    justify-self: start;
   }
 }
 
@@ -2593,29 +2465,15 @@ ol {
   object-position: left center
 }
 
-.site-footer .temp-logo .brand-logo-image {
-  width: 170px;
-  max-width: 100%
-}
-
 .hero .hero-actions .button-link {
   border-radius: 0
-}
-
-.site-footer .footer-policies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center
-}
-
-.site-footer .footer-policies a {
-  white-space: nowrap
 }
 
 .products .product-grid {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   gap: 1.25rem;
@@ -4251,13 +4109,6 @@ ol {
   }
 }
 
-/* Footer columns use the available width evenly on desktop only. */
-@media (min-width:1051px) {
-  .footer-top {
-    grid-template-columns: repeat(5, minmax(0, 1fr))
-  }
-}
-
 /* Full-bleed editorial sections use square corners. */
 .locator,
 .locator-grid,
@@ -4839,11 +4690,6 @@ body.search-is-open {
   .locator-copy {
     padding-block: 24px;
   }
-
-  .footer-top {
-    gap: 28px;
-    padding-bottom: 48px;
-  }
 }
 
 @media (max-width: 767px) {
@@ -4930,16 +4776,6 @@ body.search-is-open {
 
   .locator-copy {
     padding-block: 0;
-  }
-
-  .footer-top {
-    gap: 28px 16px;
-    padding-bottom: 42px;
-  }
-
-  .footer-bottom {
-    gap: 12px;
-    padding-top: 20px;
   }
 }
 
@@ -5073,8 +4909,7 @@ button,
 
 .desktop-nav a,
 .nav-trigger,
-.mobile-sheet a,
-.site-footer a {
+.mobile-sheet a {
   font-size: var(--type-navigation);
   line-height: 1.35;
   font-weight: 500;
@@ -5257,12 +5092,6 @@ button,
   .gn-hospitality__content h2 {
     font-size: clamp(2.6rem, 5vw, 3.6rem);
   }
-
-  .footer-top {
-    grid-template-columns: 1.4fr repeat(2, 1fr);
-    gap: 28px;
-    padding-bottom: 48px;
-  }
 }
 
 /* Keep subtext visually attached to its section heading. */
@@ -5425,16 +5254,6 @@ h2+p {
   margin-bottom: 24px;
 }
 
-.footer-top {
-  gap: 32px;
-  padding-bottom: 48px;
-}
-
-.footer-bottom {
-  margin-top: 30px;
-  padding-top: 18px;
-}
-
 @media (max-width: 1023px) {
   .hero-content {
     padding-block: 58px 68px;
@@ -5541,16 +5360,6 @@ h2+p {
 
   .locator-copy>p {
     margin-bottom: 20px;
-  }
-
-  .footer-top {
-    gap: 24px 16px;
-    padding-bottom: 36px;
-  }
-
-  .footer-bottom {
-    margin-top: 24px;
-    padding-top: 16px;
   }
 }
 
@@ -6205,11 +6014,6 @@ button,
     gap: 22px;
     padding-right: 22px;
   }
-
-  .footer-top {
-    grid-template-columns: 1.4fr repeat(2, minmax(0, 1fr));
-    gap: 28px;
-  }
 }
 
 /* CTA typography is consistent within each breakpoint and scales between breakpoints. */
@@ -6418,15 +6222,6 @@ button,
   height: 38px;
   flex: 0 0 38px;
   object-fit: contain;
-}
-
-/* Single line footer divider */
-.site-footer .footer-top {
-  border-bottom: none !important;
-}
-
-.site-footer .footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Specific CTAs with single underline (no double lines) */

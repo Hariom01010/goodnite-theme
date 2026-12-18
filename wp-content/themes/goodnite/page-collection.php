@@ -86,8 +86,8 @@ if ( function_exists( 'wc_get_products' ) ) {
 				}
 
 				// Technology descriptor
-				$descriptor = '';
-				if ( function_exists( 'get_field' ) ) {
+				$descriptor = trim( (string) get_post_meta( $p_id, '_gn_card_technology', true ) );
+				if ( '' === $descriptor && function_exists( 'get_field' ) ) {
 					$descriptor = (string) get_field( 'product_tagline', $p_id );
 				}
 				if ( empty( $descriptor ) ) {
@@ -96,7 +96,7 @@ if ( function_exists( 'wc_get_products' ) ) {
 				}
 
 				// Comfort attribute
-				$comfort = $wc_prod->get_attribute( 'pa_comfort' );
+				$comfort = $wc_prod->get_attribute( 'pa_comfort' ) ?: $wc_prod->get_attribute( 'comfort' );
 				if ( empty( $comfort ) && function_exists( 'get_field' ) ) {
 					$comfort = (string) get_field( 'comfort_feel_notes', $p_id );
 				}
@@ -105,15 +105,25 @@ if ( function_exists( 'wc_get_products' ) ) {
 				}
 
 				// Material attribute
-				$material = $wc_prod->get_attribute( 'pa_material' );
+				$material = $wc_prod->get_attribute( 'pa_material' ) ?: $wc_prod->get_attribute( 'material' );
 				if ( empty( $material ) ) {
-					$material = 'Foam';
+					$mat_haystack = strtolower( $descriptor . ' ' . ( function_exists( 'get_field' ) ? wp_strip_all_tags( (string) get_field( 'spec_materials', $p_id ) ) : '' ) );
+					if ( false !== strpos( $mat_haystack, 'hybrid' ) ) {
+						$material = 'Hybrid';
+					} elseif ( false !== strpos( $mat_haystack, 'spring' ) || false !== strpos( $mat_haystack, 'coil' ) ) {
+						$material = 'Spring';
+					} elseif ( false !== strpos( $mat_haystack, 'latex' ) ) {
+						$material = 'Latex';
+					} else {
+						$material = 'Foam';
+					}
 				}
 
-				// Sizes attribute
-				$sizes_attr = $wc_prod->get_attribute( 'pa_size' );
+				// Sizes / Bed Type attribute (supports custom 'bed-type' variation attr as well as 'pa_size' / 'size')
+				$sizes_attr = $wc_prod->get_attribute( 'bed-type' )
+					?: ( $wc_prod->get_attribute( 'pa_size' ) ?: $wc_prod->get_attribute( 'size' ) );
 				$sizes      = ! empty( $sizes_attr )
-					? array_map( 'trim', explode( ',', $sizes_attr ) )
+					? array_values( array_filter( array_map( 'trim', explode( ',', $sizes_attr ) ) ) )
 					: array( 'Single', 'Double', 'Queen', 'King' );
 
 				$dynamic_products[] = array(
@@ -261,10 +271,14 @@ ksort( $comfort_filters );
 ksort( $material_filters );
 
 $size_order = array(
-	'Single' => 1,
-	'Double' => 2,
-	'Queen'  => 3,
-	'King'   => 4,
+	'Narrow Single' => 1,
+	'Single'        => 2,
+	'Super Single'  => 3,
+	'Double'        => 4,
+	'Queen'         => 5,
+	'Queen Plus'    => 6,
+	'King'          => 7,
+	'Super King'    => 8,
 );
 uksort(
 	$size_filters,
@@ -351,7 +365,7 @@ get_header();
 				<div class="gn-plp-toolbar__actions">
 					<?php if ( ! empty( $products ) ) : ?>
 						<button class="gn-plp-toolbar__button" type="button" data-filter-open aria-expanded="false" aria-controls="collection-filters">
-							<?php esc_html_e( 'Sort & Filter', 'goodnite' ); ?> <?php echo goodnite_icon( 'chevron-down', 14, 1.8 ); ?>
+							<?php esc_html_e( 'Sort & Filter', 'goodnite' ); ?> <?php echo goodnite_icon( 'chevron-down', 15, 2.6 ); ?>
 						</button>
 					<?php endif; ?>
 				</div>
@@ -403,11 +417,19 @@ get_header();
 							</div>
 						</fieldset>
 						<fieldset class="gn-collection-filter__fieldset">
-							<legend><?php esc_html_e( 'Collection', 'goodnite' ); ?></legend>
-							<?php foreach ( $collection_filters as $slug => $label ) : ?>
-								<label><input type="checkbox" name="collection" value="<?php echo esc_attr( $slug ); ?>"> <span><?php echo esc_html( $label ); ?></span></label>
-							<?php endforeach; ?>
+							<legend><?php esc_html_e( 'Price', 'goodnite' ); ?></legend>
+							<label><input type="radio" name="price" value="under-15000"> <span><?php esc_html_e( 'Under ₹15,000', 'goodnite' ); ?></span></label>
+							<label><input type="radio" name="price" value="15000-29999"> <span><?php esc_html_e( '₹15,000–₹29,999', 'goodnite' ); ?></span></label>
+							<label><input type="radio" name="price" value="30000-plus"> <span><?php esc_html_e( '₹30,000 and above', 'goodnite' ); ?></span></label>
 						</fieldset>
+						<?php if ( count( $collection_filters ) > 1 ) : ?>
+							<fieldset class="gn-collection-filter__fieldset">
+								<legend><?php esc_html_e( 'Collection', 'goodnite' ); ?></legend>
+								<?php foreach ( $collection_filters as $slug => $label ) : ?>
+									<label><input type="checkbox" name="collection" value="<?php echo esc_attr( $slug ); ?>"> <span><?php echo esc_html( $label ); ?></span></label>
+								<?php endforeach; ?>
+							</fieldset>
+						<?php endif; ?>
 						<fieldset class="gn-collection-filter__fieldset">
 							<legend><?php esc_html_e( 'Comfort', 'goodnite' ); ?></legend>
 							<?php foreach ( $comfort_filters as $value ) : ?>
@@ -425,12 +447,6 @@ get_header();
 							<?php foreach ( $size_filters as $value ) : ?>
 								<label><input type="checkbox" name="size" value="<?php echo esc_attr( $value ); ?>"> <span><?php echo esc_html( $value ); ?></span></label>
 							<?php endforeach; ?>
-						</fieldset>
-						<fieldset class="gn-collection-filter__fieldset">
-							<legend><?php esc_html_e( 'Price', 'goodnite' ); ?></legend>
-							<label><input type="radio" name="price" value="under-50000"> <span><?php esc_html_e( 'Under ₹50,000', 'goodnite' ); ?></span></label>
-							<label><input type="radio" name="price" value="50000-69999"> <span><?php esc_html_e( '₹50,000–₹69,999', 'goodnite' ); ?></span></label>
-							<label><input type="radio" name="price" value="70000-plus"> <span><?php esc_html_e( '₹70,000 and above', 'goodnite' ); ?></span></label>
 						</fieldset>
 						<div class="gn-plp-filter__actions">
 							<button class="button-link outline" type="reset" data-filter-reset><?php esc_html_e( 'Reset', 'goodnite' ); ?></button>
