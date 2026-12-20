@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GOODNITE_SEARCH_INDEX_TRANSIENT', 'goodnite_search_index_v3' );
+define( 'GOODNITE_SEARCH_INDEX_TRANSIENT', 'goodnite_search_index_v4' );
 
 /**
  * Flush cached search index transient whenever catalog, taxonomy, or pages change.
@@ -326,88 +326,7 @@ function goodnite_search_index(): array {
 		}
 	}
 
-	// 3. Technologies (homepage SCF pillars + product technologies, with core technology defaults if empty).
-	$front_id = (int) get_option( 'page_on_front' );
-	if ( $front_id > 0 && function_exists( 'get_field' ) ) {
-		$home_techs = get_field( 'tech_cards', $front_id );
-		if ( is_array( $home_techs ) ) {
-			foreach ( $home_techs as $ht ) {
-				$ht_title = trim( (string) ( $ht['title'] ?? '' ) );
-				if ( '' === $ht_title ) {
-					continue;
-				}
-				$tkey = goodnite_search_normalize( $ht_title );
-				if ( '' !== $tkey && ! isset( $tech_bucket[ $tkey ] ) ) {
-					$tech_bucket[ $tkey ] = array(
-						'title'       => $ht_title,
-						'description' => goodnite_search_snippet( (string) ( $ht['description'] ?? '' ), 20 ) ?: 'Goodnite sleep technology',
-						'keywords'    => array( $ht_title, (string) ( $ht['subtitle'] ?? '' ), 'technology', 'sleep' ),
-						'thumbnail'   => goodnite_resolve_image_url( $ht['image'] ?? null, 'images/goodnite-technology-fabric-v2.png' ),
-					);
-				}
-			}
-		}
-	}
-
-	if ( empty( $tech_bucket ) ) {
-		$fallback_techs = array(
-			array(
-				'title'       => 'IceSleep™',
-				'description' => 'Cooling fabric technology for active heat dissipation',
-				'keywords'    => array( 'cooling', 'cool', 'fabric', 'icesleep', 'temperature' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-fabric-v2.png' ),
-			),
-			array(
-				'title'       => 'StatFree®',
-				'description' => 'Anti-static carbon-thread yarn technology',
-				'keywords'    => array( 'anti-static', 'static', 'fabric', 'statfree', 'stress' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-fabric-v2.png' ),
-			),
-			array(
-				'title'       => 'Double Posture Coil® (DPC®)',
-				'description' => 'Dual-stage posture-focused coil support system',
-				'keywords'    => array( 'dpc', 'coil', 'spring', 'posture', 'support', 'back' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-coil-v2.png' ),
-			),
-			array(
-				'title'       => 'Pocketed Spring',
-				'description' => 'Independently responsive springs with motion isolation',
-				'keywords'    => array( 'pocket spring', 'pocketed', 'springs', 'motion isolation', 'coil' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-coil-v2.png' ),
-			),
-			array(
-				'title'       => 'Natural Latex',
-				'description' => 'Naturally breathable and contouring comfort core',
-				'keywords'    => array( 'latex', 'natural', 'organic', 'breathable', 'comfort' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-material-v2.png' ),
-			),
-			array(
-				'title'       => 'Memory Foam',
-				'description' => 'Adaptive pressure-relieving body contouring foam',
-				'keywords'    => array( 'memory foam', 'foam', 'pressure relief', 'contouring' ),
-				'thumbnail'   => goodnite_asset_url( 'images/goodnite-technology-material-v2.png' ),
-			),
-		);
-		foreach ( $fallback_techs as $ft ) {
-			$tech_bucket[ goodnite_search_normalize( $ft['title'] ) ] = $ft;
-		}
-	}
-
-	foreach ( $tech_bucket as $tech ) {
-		$index[] = array(
-			'id'          => 'tech-' . sanitize_title( (string) $tech['title'] ),
-			'type'        => 'technology',
-			'title'       => $tech['title'],
-			'url'         => goodnite_url( '/#technology-heading' ),
-			'description' => $tech['description'],
-			'keywords'    => $tech['keywords'],
-			'aliases'     => array(),
-			'thumbnail'   => $tech['thumbnail'],
-			'status'      => 'published',
-		);
-	}
-
-	// 4. Published Pages & Policies (Hospitality, Our Story, Contact, Sleep Finder, Privacy, Terms, Warranty, etc.).
+	// 3. Published Pages & Policies (Hospitality, Our Story, Contact, Sleep Finder, Privacy, Terms, Warranty, etc.).
 	$skip_page_ids = array_filter(
 		array(
 			$front_id,

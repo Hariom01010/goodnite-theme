@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $query   = trim( (string) ( $_GET['s'] ?? ( $_GET['q'] ?? get_search_query() ) ) );
 $type    = (string) ( $_GET['type'] ?? 'all' );
-$allowed = array( 'all', 'product', 'collection', 'technology', 'page', 'policy', 'article' );
+$allowed = array( 'all', 'product', 'collection', 'page', 'policy', 'article' );
 if ( ! in_array( $type, $allowed, true ) ) {
 	$type = 'all';
 }
@@ -38,7 +38,7 @@ get_header();
 
 		<form class="gn-search-results-page__form" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" role="search">
 			<label class="screen-reader-text" for="full-search-input"><?php esc_html_e( 'Search Goodnite', 'goodnite' ); ?></label>
-			<input id="full-search-input" name="s" type="search" value="<?php echo esc_attr( $query ); ?>" placeholder="<?php esc_attr_e( 'Search mattresses, collections, technologies, articles...', 'goodnite' ); ?>">
+			<input id="full-search-input" name="s" type="search" value="<?php echo esc_attr( $query ); ?>" placeholder="<?php esc_attr_e( 'Search mattresses, collections, pages, articles...', 'goodnite' ); ?>">
 			<button type="submit" class="focus-ring">
 				<span><?php esc_html_e( 'Search', 'goodnite' ); ?></span>
 				<?php echo goodnite_icon( 'arrow-up-right', 16, 1.8 ); ?>
@@ -51,7 +51,6 @@ get_header();
 				'all'        => __( 'All', 'goodnite' ),
 				'product'    => __( 'Products', 'goodnite' ),
 				'collection' => __( 'Collections', 'goodnite' ),
-				'technology' => __( 'Technologies', 'goodnite' ),
 				'page'       => __( 'Pages', 'goodnite' ),
 				'policy'     => __( 'Policies', 'goodnite' ),
 				'article'    => __( 'Articles', 'goodnite' ),

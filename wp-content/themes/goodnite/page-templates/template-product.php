@@ -17,14 +17,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once get_template_directory() . '/inc/pdp.php';
 
-$product     = goodnite_get_product_data();
-$contact     = goodnite_get_contact_data();
-$variant     = $product['variants'][ $product['default_variant'] ] ?? reset( $product['variants'] );
-$purchasable = ! empty( $product['variant_prices_approved'] )
+$gn_pdp_product = goodnite_get_product_data();
+$product        = $gn_pdp_product;
+$contact        = goodnite_get_contact_data();
+$variant        = $product['variants'][ $product['default_variant'] ] ?? reset( $product['variants'] );
+$purchasable    = ! empty( $product['variant_prices_approved'] )
 	&& ! empty( $product['cart_connected'] )
 	&& count( (array) ( $product['approved_prices_inr'] ?? array() ) ) >= count( $product['variants'] ) * 2;
 
 get_header();
+// Yoast SEO and WooCommerce hooks in wp_head() overwrite global $product with WC_Product_Variable.
+$product = $gn_pdp_product;
 ?>
 <main id="main-content" class="gn-pdp" data-pdp>
 	<?php

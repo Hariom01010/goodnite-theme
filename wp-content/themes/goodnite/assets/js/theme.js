@@ -342,7 +342,6 @@
         const groups = {
           product: 'Products',
           collection: 'Collections',
-          technology: 'Technologies',
           page: 'Pages',
           policy: 'Policies',
           article: 'Articles',
