@@ -283,14 +283,18 @@ function goodnite_redirect_legacy_routes(): void {
 
 	$uri_path = goodnite_get_request_path();
 
-	// 1. If a legacy /product-category/<slug>/ URL is hit while product_cat base is "mattresses", 301 to /mattresses/<slug>/.
-	if ( function_exists( 'is_product_category' ) && is_product_category() && 0 === strpos( $uri_path, 'product-category/' ) ) {
-		$term = get_queried_object();
-		if ( $term instanceof WP_Term ) {
-			$target = get_term_link( $term, 'product_cat' );
-			if ( ! is_wp_error( $target ) && false === strpos( $target, '/product-category/' ) ) {
-				wp_safe_redirect( $target, 301 );
-				exit;
+	// 1. Redirect legacy /product-category/<slug>/ URLs (even if they 404 after changing product_cat base to "mattresses").
+	if ( preg_match( '#^product-category/(.+?)/?$#i', $uri_path, $cat_matches ) ) {
+		$cat_parts = array_filter( explode( '/', trim( $cat_matches[1], '/' ) ) );
+		$cat_slug  = sanitize_title( (string) end( $cat_parts ) );
+		if ( '' !== $cat_slug && taxonomy_exists( 'product_cat' ) ) {
+			$term = get_term_by( 'slug', $cat_slug, 'product_cat' );
+			if ( $term instanceof WP_Term ) {
+				$target = get_term_link( $term, 'product_cat' );
+				if ( ! is_wp_error( $target ) && false === strpos( $target, '/product-category/' ) ) {
+					wp_safe_redirect( $target, 301 );
+					exit;
+				}
 			}
 		}
 	}
