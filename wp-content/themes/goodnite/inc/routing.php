@@ -28,7 +28,9 @@ add_filter( 'query_vars', 'goodnite_register_query_vars' );
  */
 function goodnite_register_rewrites(): void {
 	add_rewrite_rule( '^(?:mattresses|collection)/?$', 'index.php?gn_collection=all', 'top' );
-	add_rewrite_rule( '^(?:mattresses|collection)/([^/]+)/?$', 'index.php?gn_collection=$matches[1]', 'top' );
+	add_rewrite_rule( '^collection/([^/]+)/?$', 'index.php?gn_collection=$matches[1]', 'top' );
+	// Bottom priority lets WooCommerce's native product_cat base ("mattresses") match first.
+	add_rewrite_rule( '^mattresses/([^/]+)/?$', 'index.php?gn_collection=$matches[1]', 'bottom' );
 }
 add_action( 'init', 'goodnite_register_rewrites' );
 
@@ -269,4 +271,73 @@ function goodnite_collection_document_title_parts( array $title ): array {
 	return $title;
 }
 add_filter( 'document_title_parts', 'goodnite_collection_document_title_parts' );
+
+/**
+ * Redirect legacy /mattresses/<product-slug>/ and /product-category/<slug>/ routes
+ * to their canonical WooCommerce destinations.
+ */
+function goodnite_redirect_legacy_routes(): void {
+	if ( is_admin() || wp_doing_ajax() ) {
+		return;
+	}
+
+	$uri_path = goodnite_get_request_path();
+
+	// 1. If a legacy /product-category/<slug>/ URL is hit while product_cat base is "mattresses", 301 to /mattresses/<slug>/.
+	if ( function_exists( 'is_product_category' ) && is_product_category() && 0 === strpos( $uri_path, 'product-category/' ) ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$target = get_term_link( $term, 'product_cat' );
+			if ( ! is_wp_error( $target ) && false === strpos( $target, '/product-category/' ) ) {
+				wp_safe_redirect( $target, 301 );
+				exit;
+			}
+		}
+	}
+
+	// 2. If /mattresses/<slug>/ matches a published WooCommerce product (not a category), 301 to /product/<slug>/.
+	if ( preg_match( '#^(?:mattresses|collection)/([^/]+)/?$#i', $uri_path, $matches ) ) {
+		$slug = strtolower( sanitize_title( $matches[1] ) );
+		if ( '' !== $slug && 'all' !== $slug ) {
+			$term = taxonomy_exists( 'product_cat' ) ? get_term_by( 'slug', $slug, 'product_cat' ) : false;
+			if ( ! $term || is_wp_error( $term ) ) {
+				$prod = get_page_by_path( $slug, OBJECT, 'product' );
+				if ( $prod instanceof WP_Post && 'publish' === $prod->post_status ) {
+					$target = get_permalink( $prod->ID );
+					if ( $target ) {
+						wp_safe_redirect( $target, 301 );
+						exit;
+					}
+				}
+			}
+		}
+	}
+}
+add_action( 'template_redirect', 'goodnite_redirect_legacy_routes', 5 );
+
+/**
+ * Ensure Yoast SEO and WordPress core output canonical URLs matching /mattresses/ and /mattresses/<slug>/.
+ *
+ * @param string $canonical Existing canonical URL.
+ * @return string
+ */
+function goodnite_filter_canonical_url( $canonical ) {
+	if ( goodnite_is_collection_page() ) {
+		$slug = goodnite_get_current_collection_slug();
+		if ( 'all' === $slug || '' === $slug ) {
+			return trailingslashit( home_url( '/mattresses' ) );
+		}
+		if ( taxonomy_exists( 'product_cat' ) ) {
+			$term = get_term_by( 'slug', $slug, 'product_cat' );
+			if ( $term instanceof WP_Term ) {
+				return trailingslashit( home_url( '/mattresses/' . $term->slug ) );
+			}
+		}
+		return trailingslashit( home_url( '/mattresses/' . $slug ) );
+	}
+
+	return $canonical;
+}
+add_filter( 'wpseo_canonical', 'goodnite_filter_canonical_url', 20 );
+add_filter( 'get_canonical_url', 'goodnite_filter_canonical_url', 20 );
 

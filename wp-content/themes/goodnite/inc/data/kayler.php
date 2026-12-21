@@ -115,8 +115,8 @@ return [
         ['question' => 'How can I get help before ordering?', 'answer' => 'Our support team can help with comfort, sizing and custom requirements through the contact options above.'],
     ],
     'recommendations' => [
-        ['name' => 'Dream Maker', 'collection' => 'Dreamer Collection', 'url' => '/mattresses/dream-maker', 'image' => 'goodnite-product-02.webp', 'alt' => 'Studio shot of the Dream Maker mattress'],
-        ['name' => 'Dream Catcher', 'collection' => 'Love Collection', 'url' => '/mattresses/dream-catcher', 'image' => 'goodnite-product-03.webp', 'alt' => 'Studio shot of the Dream Catcher mattress'],
-        ['name' => 'Kingsley', 'collection' => 'Signature Collection', 'url' => '/mattresses/kingsley', 'image' => 'goodnite-product-04.webp', 'alt' => 'Studio shot of the Kingsley mattress'],
+        ['name' => 'Dream Maker', 'collection' => 'Dreamer Collection', 'url' => '/product/dream-maker/', 'image' => 'goodnite-product-02.webp', 'alt' => 'Studio shot of the Dream Maker mattress'],
+        ['name' => 'Dream Catcher', 'collection' => 'Love Collection', 'url' => '/product/dream-catcher/', 'image' => 'goodnite-product-03.webp', 'alt' => 'Studio shot of the Dream Catcher mattress'],
+        ['name' => 'Kingsley', 'collection' => 'Signature Collection', 'url' => '/product/kingsley/', 'image' => 'goodnite-product-04.webp', 'alt' => 'Studio shot of the Kingsley mattress'],
     ],
 ];

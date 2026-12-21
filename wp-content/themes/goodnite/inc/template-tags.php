@@ -338,7 +338,7 @@ function goodnite_product_cards(): array {
 			'price'      => '₹42,990',
 			'image'      => 'goodnite-product-01.webp',
 			'alt'        => 'Studio shot of the Kayler mattress',
-			'url'        => '/mattresses/kayler',
+			'url'        => '/product/kayler/',
 		),
 		array(
 			'name'       => 'Dream Maker',
@@ -347,7 +347,7 @@ function goodnite_product_cards(): array {
 			'price'      => '₹54,990',
 			'image'      => 'goodnite-product-02.webp',
 			'alt'        => 'Studio shot of the Dream Maker mattress',
-			'url'        => '/mattresses/dream-maker',
+			'url'        => '/product/dream-maker/',
 		),
 		array(
 			'name'       => 'Dream Catcher',
@@ -356,7 +356,7 @@ function goodnite_product_cards(): array {
 			'price'      => '₹48,990',
 			'image'      => 'goodnite-product-03.webp',
 			'alt'        => 'Studio shot of the Dream Catcher mattress',
-			'url'        => '/mattresses/dream-catcher',
+			'url'        => '/product/dream-catcher/',
 		),
 		array(
 			'name'       => 'Orion Care LX',
@@ -365,7 +365,7 @@ function goodnite_product_cards(): array {
 			'price'      => '₹64,990',
 			'image'      => 'goodnite-product-04.webp',
 			'alt'        => 'Studio shot of the Orion Care LX mattress',
-			'url'        => '/mattresses/orion-care-lx',
+			'url'        => '/product/orion-care-lx/',
 		),
 	);
 }
