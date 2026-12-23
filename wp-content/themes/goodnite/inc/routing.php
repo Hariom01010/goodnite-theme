@@ -326,6 +326,10 @@ add_action( 'template_redirect', 'goodnite_redirect_legacy_routes', 5 );
  * @return string
  */
 function goodnite_filter_canonical_url( $canonical ) {
+	if ( preg_match( '#^find-your-mattress/?$#i', goodnite_get_request_path() ) ) {
+		return home_url( '/find-your-mattress' );
+	}
+
 	if ( goodnite_is_collection_page() ) {
 		$slug = goodnite_get_current_collection_slug();
 		if ( 'all' === $slug || '' === $slug ) {
@@ -344,4 +348,26 @@ function goodnite_filter_canonical_url( $canonical ) {
 }
 add_filter( 'wpseo_canonical', 'goodnite_filter_canonical_url', 20 );
 add_filter( 'get_canonical_url', 'goodnite_filter_canonical_url', 20 );
+
+/**
+ * Output a canonical link tag for virtual theme routes that have no backing WP_Post/WP_Term
+ * (e.g. /find-your-mattress or /mattresses/ when served via rewrite rather than a WP Page).
+ */
+function goodnite_output_custom_route_canonical(): void {
+	$uri_path = goodnite_get_request_path();
+	$obj      = get_queried_object();
+
+	if ( preg_match( '#^find-your-mattress/?$#i', $uri_path ) && ! ( $obj instanceof WP_Post ) ) {
+		printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( home_url( '/find-your-mattress' ) ) );
+		return;
+	}
+
+	if ( goodnite_is_collection_page() && ! ( $obj instanceof WP_Post ) && ! ( $obj instanceof WP_Term ) ) {
+		$canonical = goodnite_filter_canonical_url( '' );
+		if ( '' !== $canonical ) {
+			printf( "<link rel=\"canonical\" href=\"%s\" />\n", esc_url( $canonical ) );
+		}
+	}
+}
+add_action( 'wp_head', 'goodnite_output_custom_route_canonical', 2 );
 

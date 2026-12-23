@@ -123,7 +123,7 @@ if ( function_exists( 'wc_get_products' ) ) {
 				$sizes_attr = $wc_prod->get_attribute( 'bed-type' )
 					?: ( $wc_prod->get_attribute( 'pa_size' ) ?: $wc_prod->get_attribute( 'size' ) );
 				$sizes      = ! empty( $sizes_attr )
-					? array_values( array_filter( array_map( 'trim', explode( ',', $sizes_attr ) ) ) )
+					? array_values( array_filter( array_map( 'trim', (array) preg_split( '/\s*[|,]\s*/', $sizes_attr ) ) ) )
 					: array( 'Single', 'Double', 'Queen', 'King' );
 
 				$dynamic_products[] = array(

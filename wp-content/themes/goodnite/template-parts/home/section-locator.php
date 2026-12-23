@@ -39,8 +39,7 @@ $store_alt     = goodnite_mod( 'goodnite_store_alt', 'Premium mattress showroom 
 			<span id="store-error" class="form-error" role="alert" hidden><?php esc_html_e( 'Enter a valid 6-digit pincode.', 'goodnite' ); ?></span>
 		</form>
 		</div>
-		<section class="locator-results" data-store-results aria-live="polite" aria-labelledby="locator-results-title" hidden>
-			<div class="locator-results__head"><div><span>NEARBY DEALERS</span><h3 id="locator-results-title">Stores near <strong data-store-pincode></strong></h3></div></div>
+		<section class="locator-results" data-store-results aria-live="polite" aria-label="<?php esc_attr_e( 'Nearby dealers', 'goodnite' ); ?>" hidden>
 			<div class="locator-results__grid" data-store-results-grid></div>
 			<button type="button" class="locator-reset" data-store-reset><?php echo goodnite_icon( 'arrow-left', 16, 1.8 ); ?><span>Search Another Pincode</span></button>
 			<small class="locator-results__note">Preview dealer data for interface review. Replace with the verified Goodnite dealer directory before publishing.</small>

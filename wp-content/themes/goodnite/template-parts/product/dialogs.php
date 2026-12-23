@@ -240,13 +240,7 @@ $has_var_matrix   = ! empty( $product['variation_prices'] );
 				<span id="pdp-store-error" class="form-error" role="alert" hidden><?php esc_html_e( 'Enter a valid 6-digit pincode.', 'goodnite' ); ?></span>
 			</form>
 		</div>
-		<section class="locator-results" data-store-results aria-live="polite" aria-labelledby="pdp-store-results-title" hidden>
-			<div class="locator-results__head">
-				<div>
-					<span><?php esc_html_e( 'NEARBY DEALERS', 'goodnite' ); ?></span>
-					<h3 id="pdp-store-results-title"><?php esc_html_e( 'Stores near', 'goodnite' ); ?> <strong data-store-pincode></strong></h3>
-				</div>
-			</div>
+		<section class="locator-results" data-store-results aria-live="polite" aria-label="<?php esc_attr_e( 'Nearby dealers', 'goodnite' ); ?>" hidden>
 			<div class="locator-results__grid" data-store-results-grid></div>
 			<button type="button" class="locator-reset" data-store-reset>
 				<?php echo goodnite_icon( 'arrow-left', 16, 1.8 ); ?>
