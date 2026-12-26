@@ -683,7 +683,77 @@ body.gn-filter-open {
 /* ==========================================================================
    Responsive Breakpoint: Single Allowed Query (@media (max-width: 768px))
    ========================================================================== */
-@media (max-width: 768px) {
+@media (min-width: 1024px) and (max-width: 1201px) {
+  .gn-collection-hero {
+    min-height: 280px;
+  }
+
+  .gn-collection-hero__content {
+    padding-block: 28px;
+  }
+
+  .gn-collection-hero h1 {
+    max-width: 620px;
+    font-size: clamp(3.5rem, 5.2vw, 4.25rem);
+  }
+
+  .gn-collection-hero p {
+    max-width: 520px;
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .gn-plp-toolbar {
+    min-height: 76px;
+    gap: 20px;
+  }
+
+  .gn-plp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 18px;
+  }
+
+  .product-info h3 {
+    font-size: var(--type-h5, 20px);
+  }
+}
+
+@media (max-width: 1050px) {
+  .gn-collection-hero {
+    min-height: 250px;
+  }
+
+  .gn-plp,
+  .gn-collection-products {
+    padding-bottom: 88px;
+  }
+
+  .gn-plp-grid .gn-plp-banner {
+    min-height: 360px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .gn-plp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 18px;
+  }
+
+  .gn-collection-hero h1 {
+    font-size: clamp(3.25rem, 7vw, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-plp-grid .product-image img,
+  .gn-plp-banner > img,
+  .gn-plp-filter__drawer {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
   .gn-collection-hero {
     min-height: 215px;
   }

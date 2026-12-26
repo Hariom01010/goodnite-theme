@@ -42,16 +42,13 @@ function goodnite_enqueue_assets(): void {
 	$is_hospitality = function_exists( 'goodnite_is_hospitality_page' ) && goodnite_is_hospitality_page();
 	$is_our_story   = function_exists( 'goodnite_is_our_story_page' ) && goodnite_is_our_story_page();
 
-	// 2. Homepage & Inner Shared Stylesheet (Consolidated production-grade styles for hero, splits, and grids).
+	// 2. Homepage Stylesheet (Homepage-only sections; shared tokens & layout live in theme.css).
 	$is_home_screen = is_front_page()
 		|| is_home()
 		|| is_page_template( 'page-templates/template-home.php' )
-		|| is_page_template( 'page-find-your-mattress.php' )
-		|| is_page( array( 'home', 'homepage', 'find-your-mattress', 'stores' ) );
+		|| is_page( array( 'home', 'homepage' ) );
 
-	$is_search_screen = is_search() || (bool) preg_match( '#^search/?$#i', function_exists( 'goodnite_get_request_path' ) ? goodnite_get_request_path() : '' );
-
-	if ( $is_home_screen || $is_hospitality || $is_our_story || $is_search_screen ) {
+	if ( $is_home_screen ) {
 		$home_css = get_template_directory() . '/assets/css/home.css';
 		if ( file_exists( $home_css ) ) {
 			wp_enqueue_style(
@@ -227,7 +224,7 @@ function goodnite_enqueue_assets(): void {
 			wp_enqueue_style(
 				'goodnite-hospitality',
 				get_template_directory_uri() . '/assets/css/hospitality.css',
-				array( 'goodnite-theme', 'goodnite-home' ),
+				array( 'goodnite-theme' ),
 				(string) filemtime( $hosp_css )
 			);
 		}
@@ -262,7 +259,7 @@ function goodnite_enqueue_assets(): void {
 			wp_enqueue_style(
 				'goodnite-our-story',
 				get_template_directory_uri() . '/assets/css/our-story.css',
-				array( 'goodnite-theme', 'goodnite-home' ),
+				array( 'goodnite-theme' ),
 				(string) filemtime( $story_css )
 			);
 		}

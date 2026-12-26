@@ -44,6 +44,7 @@
    Shared hero and split layouts are supplied by home.css. */
 
 .inner-page { background: var(--white); }
+.inner-page .section { padding-block: var(--section-padding); }
 .inner-page :is(h1, h2, h3, p) { overflow-wrap: break-word; }
 
 /* ---------- Section surfaces (extend the Homepage .section) ---------- */

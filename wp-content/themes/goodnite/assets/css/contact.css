@@ -326,8 +326,32 @@
 	color: var(--brand-red-hover);
 }
 
-/* 9. Responsive Layout (Single Breakpoint: max-width: 768px) */
-@media (max-width: 768px) {
+/* 9. Responsive Layout */
+@media (min-width: 1024px) and (max-width: 1201px) {
+	.contact-hero {
+		min-height: 280px;
+	}
+
+	.contact-hero__content {
+		padding-block: 68px 86px;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+	.contact-hero {
+		min-height: 250px;
+	}
+
+	.contact-hero__content {
+		padding-block: 58px 68px;
+	}
+
+	.contact-content {
+		padding-block: 68px;
+	}
+}
+
+@media (max-width: 767px) {
 	.contact-hero {
 		min-height: 215px;
 	}

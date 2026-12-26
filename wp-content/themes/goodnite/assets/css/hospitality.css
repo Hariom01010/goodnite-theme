@@ -44,6 +44,7 @@
    Shared hero and split layouts are supplied by home.css. */
 
 .inner-page { background: var(--white); }
+.inner-page .section { padding-block: var(--section-padding); }
 .inner-page :is(h1, h2, h3, p) { overflow-wrap: break-word; }
 
 /* ---------- Section surfaces (extend the Homepage .section) ---------- */
@@ -64,7 +65,7 @@
 
 
 /* ---------- Breadcrumbs: same as .contact-breadcrumbs ---------- */
-.inner-breadcrumbs { min-height: 76px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--type-caption); }
+.inner-breadcrumbs { min-height: 76px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 13px; }
 .inner-breadcrumbs a { color: var(--text-secondary); }
 .inner-breadcrumbs a:hover { color: var(--brand-red); }
 
@@ -181,7 +182,7 @@
   
 }
 @media (max-width: 767px) {
-  .inner-breadcrumbs { min-height: 68px; }
+  .inner-breadcrumbs { min-height: 68px; font-size: 12px; }
   
   .inner-split--reverse .legacy-image { order: 0; }
   .inner-enquiry__image { aspect-ratio: 16 / 9; }
@@ -309,7 +310,7 @@
   .inner-pillars { grid-template-columns: 1fr; margin-top: 44px; padding-top: 28px; gap: 24px; }
   .section p.inner-quote { margin-top: 36px; }
 }
-.inner-cta .inner-cta__sign { margin-top: 18px; color: rgba(255,255,255,.55); font-size: var(--type-caption); letter-spacing: .12em; text-transform: uppercase; }
+.inner-cta .inner-cta__sign { margin-top: 18px; color: rgba(255,255,255,.55); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 
 /* Product photos may be landscape: fill the 4:5 frame and crop to the focus point set inline. */
 .products .product-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -347,6 +348,9 @@
 
 /* Stat figures must never force the grid wider than the screen */
 .inner-stats > div { min-width: 0; }
+@media (max-width: 1023px) { .inner-stats strong { font-size: 26px; } }
+@media (max-width: 767px) { .inner-stats strong { font-size: 24px; } }
+@media (max-width: 359px) { .inner-stats strong { font-size: 22px; } }
 
 /* Responsive refinements for the hospitality page. */
 .inner-page .container-shell > *, .inner-page .inner-split > *,
