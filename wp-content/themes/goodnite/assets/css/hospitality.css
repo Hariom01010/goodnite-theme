@@ -13,7 +13,7 @@
   --card-grid-gap: 24px;
 }
 
-/* Match Hospitality reference type scale (syncResponsiveTypeScale from Hospitality Page/assets/js/home.js). */
+/* Match Hospitality reference type scale (syncResponsiveTypeScale + 4px rounding from Hospitality Page/assets/js/home.js). */
 body.goodnite-hospitality {
   --type-display-xl: 64px;
   --type-display-l: 56px;
@@ -25,18 +25,21 @@ body.goodnite-hospitality {
   --type-body-large: 18px;
   --type-caption: 12px;
   --type-metric-xl: 12px;
+  --type-section-heading: var(--type-h2);
+  --type-card-heading: var(--type-h4);
+  --type-card-body: var(--type-body-small);
 }
 
 @media (max-width: 1439px) {
   body.goodnite-hospitality {
-    --type-display-xl: 58px;
+    --type-display-xl: 64px;
     --type-display-l: 50px;
     --type-h1: 44px;
-    --type-h2: 38px;
+    --type-h2: 40px;
     --type-h3: 28px;
-    --type-h4: 23px;
+    --type-h4: 24px;
     --type-h5: 20px;
-    --type-body-large: 18px;
+    --type-body-large: 20px;
     --type-caption: 12px;
     --type-metric-xl: 12px;
   }
