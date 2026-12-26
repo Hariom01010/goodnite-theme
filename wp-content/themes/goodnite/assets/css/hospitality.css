@@ -13,6 +13,65 @@
   --card-grid-gap: 24px;
 }
 
+/* Match Hospitality reference type scale (syncResponsiveTypeScale from Hospitality Page/assets/js/home.js). */
+body.goodnite-hospitality {
+  --type-display-xl: 64px;
+  --type-display-l: 56px;
+  --type-h1: 48px;
+  --type-h2: 40px;
+  --type-h3: 30px;
+  --type-h4: 24px;
+  --type-h5: 20px;
+  --type-body-large: 18px;
+  --type-caption: 12px;
+  --type-metric-xl: 12px;
+}
+
+@media (max-width: 1439px) {
+  body.goodnite-hospitality {
+    --type-display-xl: 58px;
+    --type-display-l: 50px;
+    --type-h1: 44px;
+    --type-h2: 38px;
+    --type-h3: 28px;
+    --type-h4: 23px;
+    --type-h5: 20px;
+    --type-body-large: 18px;
+    --type-caption: 12px;
+    --type-metric-xl: 12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  body.goodnite-hospitality {
+    --type-display-xl: 48px;
+    --type-display-l: 42px;
+    --type-h1: 38px;
+    --type-h2: 32px;
+    --type-h3: 26px;
+    --type-h4: 22px;
+    --type-h5: 18px;
+    --type-body-large: 17px;
+    --type-caption: 12px;
+    --type-metric-xl: 11px;
+  }
+}
+
+@media (max-width: 767px) {
+  body.goodnite-hospitality {
+    --type-display-xl: 38px;
+    --type-display-l: 34px;
+    --type-h1: 32px;
+    --type-h2: 28px;
+    --type-h3: 24px;
+    --type-h4: 20px;
+    --type-h5: 18px;
+    --type-body-large: 16px;
+    --type-caption: 12px;
+    --type-metric-xl: 11px;
+  }
+}
+
 @media (min-width: 1024px) and (max-width: 1201px) {
   :root {
     --split-gap: 44px;
